@@ -1,0 +1,38 @@
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Tests and quality tools
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Build
+build/
+dist/
+*.egg-info/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Generated experiment runs (keep reference)
+results/runs/*
+!results/runs/reference/
+!results/runs/reference/**
+
+# Java / Maven
+sut/shopcart/target/
+
+# Operating systems
+.DS_Store
+Thumbs.db

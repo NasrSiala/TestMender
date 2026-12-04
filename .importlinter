@@ -1,0 +1,24 @@
+
+[importlinter]
+root_package = testmender
+
+[importlinter:contract:layers]
+name = TestMender architecture layers
+type = layers
+layers =
+    testmender.cli
+    testmender.pipeline | testmender.doctor | testmender.report
+    testmender.repair | testmender.oracle | testmender.metrics
+    testmender.llm | testmender.context
+    testmender.benchmark
+    testmender.runner | testmender.store
+
+[importlinter:contract:no-groundtruth-leak]
+name = No ground truth leakage to AI components
+type = forbidden
+source_modules =
+    testmender.context
+    testmender.llm
+    testmender.repair
+forbidden_modules =
+    testmender.benchmark.groundtruth
