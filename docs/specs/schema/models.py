@@ -4,11 +4,12 @@ Source de vérité du code : ce fichier sera déplacé dans src/testmender/model
 Génération des JSON Schema :  python -m testmender.models --out schemas/
 Statut : NON EXÉCUTÉ (à valider en T2.1).
 """
+
 from __future__ import annotations
 
 from datetime import datetime
 from enum import Enum
-from typing import Literal, Optional
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -110,12 +111,13 @@ class RunStatus(str, Enum):
 # ---------- Benchmark ----------
 class Case(Strict):
     """E-case — public, visible par le LLM."""
+
     schema_version: Literal[1] = 1
     id: str = Field(pattern=r"^C\d{2}$")
     title: str = Field(max_length=80)
     commit_message: str = Field(min_length=1, max_length=500)
     after_patch: str = "after.patch"
-    base_patch: Optional[str] = None
+    base_patch: str | None = None
 
 
 class Sentinel(Strict):
@@ -126,6 +128,7 @@ class Sentinel(Strict):
 
 class Truth(Strict):
     """E-truth — jamais visible par context/llm/repair (ADR-09)."""
+
     schema_version: Literal[1] = 1
     id: str = Field(pattern=r"^C\d{2}$")
     label: Label
@@ -140,7 +143,7 @@ class Truth(Strict):
     authors: list[str] = Field(min_length=1)
 
     @model_validator(mode="after")
-    def _sentinels_for_obsolete(self) -> "Truth":
+    def _sentinels_for_obsolete(self) -> Truth:
         if self.label is Label.OBSOLETE_TEST and len(self.sentinels) < 2:
             raise ValueError("AC-01.3 : >= 2 sentinelles requises pour OBSOLETE_TEST")
         return self
@@ -177,6 +180,7 @@ class Edit(Strict):
 
 class Proposal(Strict):
     """Réponse attendue du LLM (passée à Ollama via `format`)."""
+
     verdict: Verdict
     confidence: float = Field(ge=0, le=1)
     rationale: str = Field(max_length=2000)
@@ -204,10 +208,10 @@ class PitScores(Strict):
 class Validation(Strict):
     suite: TestExecution
     plausible: bool
-    oracle: Optional[TestExecution] = None
+    oracle: TestExecution | None = None
     sentinels: list[SentinelResult] = []
     heuristics: list[Flag] = []
-    pit: Optional[PitScores] = None
+    pit: PitScores | None = None
     verdict_correct: bool
 
 
@@ -219,22 +223,23 @@ class ContextInfo(Strict):
 
 class Attempt(Strict):
     """E-attempt — une ligne de attempts.jsonl."""
+
     schema_version: Literal[1] = 1
     attempt_key: str
     run_id: str
     case_id: str
     strategy: Literal["LLM", "BASELINE"]
-    model: Optional[str] = None
-    variant: Optional[str] = None
+    model: str | None = None
+    variant: str | None = None
     rep: int = Field(ge=0)
     include_commit_message: bool
     initial_execution: TestExecution
-    context: Optional[ContextInfo] = None
+    context: ContextInfo | None = None
     llm_call_ids: list[str] = Field(default=[], max_length=3)
-    proposal: Optional[Proposal] = None
+    proposal: Proposal | None = None
     proposal_status: AttemptStatus = AttemptStatus.OK
-    apply: Optional[ApplyResult] = None
-    validation: Optional[Validation] = None
+    apply: ApplyResult | None = None
+    validation: Validation | None = None
     outcome: Outcome
     flags: list[Flag] = []
     durations_ms: dict[str, int]
@@ -255,6 +260,7 @@ class Message(Strict):
 
 class LlmCall(Strict):
     """E-llm_call — une ligne de prompts.jsonl (journal de prompts, NFR-04)."""
+
     schema_version: Literal[1] = 1
     call_id: str
     attempt_key: str
@@ -266,9 +272,9 @@ class LlmCall(Strict):
     template_sha256: str
     schema_sha256: str
     messages: list[Message]
-    raw_response: Optional[str] = None
+    raw_response: str | None = None
     parsed_ok: bool
-    error: Optional[Literal["INVALID_JSON", "SCHEMA_ERROR", "TIMEOUT", "UNAVAILABLE"]] = None
+    error: Literal["INVALID_JSON", "SCHEMA_ERROR", "TIMEOUT", "UNAVAILABLE"] | None = None
     retry_index: int = Field(ge=0, le=2)
     prompt_tokens: int = 0
     completion_tokens: int = 0
@@ -295,7 +301,7 @@ class PromptTemplateMeta(Strict):
     schema_version: Literal[1] = 1
     variant: Literal["zs", "fs", "cot"]
     version: str = Field(pattern=r"^v\d+$")
-    parent: Optional[str] = None
+    parent: str | None = None
     description: str
     include_commit_message: bool = True
 
@@ -325,11 +331,11 @@ class Run(Strict):
     mode: Literal["LIVE", "REPLAY"]
     status: RunStatus
     started_at: datetime
-    finished_at: Optional[datetime] = None
+    finished_at: datetime | None = None
     pipeline_commit: str
     config: RunConfig
     machine: dict[str, str]
-    replays_run_id: Optional[str] = None
+    replays_run_id: str | None = None
 
 
 class Rate(Strict):
@@ -344,10 +350,10 @@ class MetricSet(Strict):
     schema_version: Literal[1] = 1
     run_id: str
     strategy: Literal["LLM", "BASELINE"]
-    model: Optional[str]
-    variant: Optional[str]
+    model: str | None
+    variant: str | None
     include_commit_message: bool
-    rep: Optional[int]  # None = toutes répétitions confondues
+    rep: int | None  # None = toutes répétitions confondues
     n_attempts: int
     counts: dict[str, int]
     confusion: dict[str, dict[str, int]]
@@ -363,9 +369,9 @@ class MetricSet(Strict):
     invalid_output_rate: Rate
     tokens: dict[str, float]
     latency_ms: dict[str, float]
-    rep_agreement: Optional[float] = None
-    pit_delta_mean: Optional[float] = None
-    kappa: Optional[float] = None
+    rep_agreement: float | None = None
+    pit_delta_mean: float | None = None
+    kappa: float | None = None
 
 
 if __name__ == "__main__":
@@ -377,7 +383,17 @@ if __name__ == "__main__":
     p.add_argument("--out", default="schemas")
     out = Path(p.parse_args().out)
     out.mkdir(parents=True, exist_ok=True)
-    for m in (Case, Truth, Proposal, Attempt, LlmCall, CacheEntry, PromptTemplateMeta, Run, MetricSet):
+    for m in (
+        Case,
+        Truth,
+        Proposal,
+        Attempt,
+        LlmCall,
+        CacheEntry,
+        PromptTemplateMeta,
+        Run,
+        MetricSet,
+    ):
         (out / f"{m.__name__.lower()}.schema.json").write_text(
             json.dumps(m.model_json_schema(), indent=2, ensure_ascii=False), encoding="utf-8"
         )
