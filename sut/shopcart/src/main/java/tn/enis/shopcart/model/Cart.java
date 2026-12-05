@@ -1,4 +1,4 @@
-package tn.enis.shopcart.cart;
+package tn.enis.shopcart.model;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -9,10 +9,13 @@ public class Cart {
     public void addItem(CartItem item) {
         items.add(item);
     }
-    public BigDecimal subtotal() {
-        BigDecimal total = BigDecimal.ZERO;
+    public List<CartItem> items() {
+    return List.copyOf(items);
+   }
+    public Money subtotal() {
+        Money total = new Money(BigDecimal.ZERO);
         for (CartItem item : items) {
-            total = total.add(item.Subtotal());
+            total = total.add(item.subtotal());
         }
         return total;
     }
