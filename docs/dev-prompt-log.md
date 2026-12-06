@@ -9,3 +9,7 @@ Demandes adressées à l’assistant, résumées :
 - Diagnostiquer l’erreur Maven après le déplacement des remises vers le paquet pricing.
 - Expliquer comment mesurer la durée des tests hors ligne et consigner le résultat.
 - T1.3 — Diagnostic des quatre échecs pytest après le passage à iter_checks et correction de l’initialisation du statut global.
+
+## 2026-12-06 — T1.5
+
+- Demande : continuer le sujet 3 avec le catalogue des changements ShopCart et le guide de rédaction des cas.
