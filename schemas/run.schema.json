@@ -1,0 +1,215 @@
+{
+  "$defs": {
+    "RunConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "models": {
+          "default": [
+            "qwen2.5-coder:7b-instruct-q4_K_M"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "title": "Models",
+          "type": "array"
+        },
+        "variants": {
+          "default": [
+            "fs/v1"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "title": "Variants",
+          "type": "array"
+        },
+        "strategies": {
+          "default": [
+            "LLM",
+            "BASELINE"
+          ],
+          "items": {
+            "enum": [
+              "LLM",
+              "BASELINE"
+            ],
+            "type": "string"
+          },
+          "title": "Strategies",
+          "type": "array"
+        },
+        "reps": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Reps",
+          "type": "integer"
+        },
+        "temperature": {
+          "default": 0.0,
+          "title": "Temperature",
+          "type": "number"
+        },
+        "seed": {
+          "default": 42,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "num_ctx": {
+          "default": 8192,
+          "title": "Num Ctx",
+          "type": "integer"
+        },
+        "context_budget_tokens": {
+          "default": 6000,
+          "title": "Context Budget Tokens",
+          "type": "integer"
+        },
+        "include_commit_message": {
+          "default": [
+            true
+          ],
+          "items": {
+            "type": "boolean"
+          },
+          "title": "Include Commit Message",
+          "type": "array"
+        },
+        "workers": {
+          "default": 4,
+          "minimum": 1,
+          "title": "Workers",
+          "type": "integer"
+        },
+        "maven_timeout_s": {
+          "default": 120,
+          "title": "Maven Timeout S",
+          "type": "integer"
+        },
+        "llm_timeout_s": {
+          "default": 300,
+          "title": "Llm Timeout S",
+          "type": "integer"
+        },
+        "max_retries": {
+          "default": 2,
+          "maximum": 2,
+          "minimum": 0,
+          "title": "Max Retries",
+          "type": "integer"
+        },
+        "pit": {
+          "default": false,
+          "title": "Pit",
+          "type": "boolean"
+        },
+        "cases": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "const": "all",
+              "type": "string"
+            }
+          ],
+          "default": "all",
+          "title": "Cases"
+        }
+      },
+      "title": "RunConfig",
+      "type": "object"
+    },
+    "RunStatus": {
+      "enum": [
+        "RUNNING",
+        "COMPLETED",
+        "ABORTED"
+      ],
+      "title": "RunStatus",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "run_id": {
+      "pattern": "^R-\\d{8}-\\d{6}-[0-9a-f]{6}$",
+      "title": "Run Id",
+      "type": "string"
+    },
+    "mode": {
+      "enum": [
+        "LIVE",
+        "REPLAY"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/RunStatus"
+    },
+    "started_at": {
+      "format": "date-time",
+      "title": "Started At",
+      "type": "string"
+    },
+    "finished_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Finished At"
+    },
+    "pipeline_commit": {
+      "title": "Pipeline Commit",
+      "type": "string"
+    },
+    "config": {
+      "$ref": "#/$defs/RunConfig"
+    },
+    "machine": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Machine",
+      "type": "object"
+    },
+    "replays_run_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Replays Run Id"
+    }
+  },
+  "required": [
+    "run_id",
+    "mode",
+    "status",
+    "started_at",
+    "pipeline_commit",
+    "config",
+    "machine"
+  ],
+  "title": "Run",
+  "type": "object"
+}

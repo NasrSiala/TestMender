@@ -1,8 +1,6 @@
-"""Modèles de données TestMender (Schéma v1.0.0, schema_version = 1).
-
-Source de vérité du code : ce fichier sera déplacé dans src/testmender/models.py (T2.1).
+"""
 Génération des JSON Schema :  python -m testmender.models --out schemas/
-Statut : NON EXÉCUTÉ (à valider en T2.1).
+
 """
 
 from __future__ import annotations

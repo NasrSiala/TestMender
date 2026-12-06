@@ -1,0 +1,89 @@
+{
+  "$defs": {
+    "LlmOptions": {
+      "additionalProperties": false,
+      "properties": {
+        "temperature": {
+          "default": 0.0,
+          "title": "Temperature",
+          "type": "number"
+        },
+        "seed": {
+          "default": 42,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "num_ctx": {
+          "default": 8192,
+          "title": "Num Ctx",
+          "type": "integer"
+        }
+      },
+      "title": "LlmOptions",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "key": {
+      "title": "Key",
+      "type": "string"
+    },
+    "model": {
+      "title": "Model",
+      "type": "string"
+    },
+    "options": {
+      "$ref": "#/$defs/LlmOptions"
+    },
+    "schema_sha256": {
+      "title": "Schema Sha256",
+      "type": "string"
+    },
+    "messages_sha256": {
+      "title": "Messages Sha256",
+      "type": "string"
+    },
+    "response": {
+      "title": "Response",
+      "type": "string"
+    },
+    "prompt_tokens": {
+      "title": "Prompt Tokens",
+      "type": "integer"
+    },
+    "completion_tokens": {
+      "title": "Completion Tokens",
+      "type": "integer"
+    },
+    "latency_ms_original": {
+      "title": "Latency Ms Original",
+      "type": "integer"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "key",
+    "model",
+    "options",
+    "schema_sha256",
+    "messages_sha256",
+    "response",
+    "prompt_tokens",
+    "completion_tokens",
+    "latency_ms_original",
+    "created_at"
+  ],
+  "title": "CacheEntry",
+  "type": "object"
+}
