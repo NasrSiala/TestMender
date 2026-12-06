@@ -1,0 +1,8 @@
+*.java text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.patch text eol=lf
+*.j2 text eol=lf
+mvnw text eol=lf
