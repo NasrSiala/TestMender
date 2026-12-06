@@ -1,8 +1,9 @@
-package tn.enis.shopcart.cart;
+package tn.enis.shopcart.pricing;
 import tn.enis.shopcart.model.CartItem;
 import tn.enis.shopcart.model.Category;
 import tn.enis.shopcart.model.Money;
 import tn.enis.shopcart.model.Product;
+import tn.enis.shopcart.pricing.BuyXGetYDiscount;
 import tn.enis.shopcart.pricing.DiscountRule;
 
 import java.math.BigDecimal;

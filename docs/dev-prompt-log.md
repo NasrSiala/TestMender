@@ -1,0 +1,10 @@
+# Journal des prompts de développement
+
+## 2026-12-06 — T1.2 ShopCart
+
+Demandes adressées à l’assistant, résumées :
+- Vérifier les exigences de T1.2 et identifier les classes manquantes.
+- Expliquer comment intégrer StockReservation à Inventory et tester la réservation.
+- Guider la création de CheckoutService et du test de création et de paiement d’une commande.
+- Diagnostiquer l’erreur Maven après le déplacement des remises vers le paquet pricing.
+- Expliquer comment mesurer la durée des tests hors ligne et consigner le résultat.
