@@ -1,0 +1,32 @@
+diff --git a/src/main/java/com/shopcart/pricing/GiftCard.java b/src/main/java/com/shopcart/pricing/GiftCard.java
+index ee32706..3b326b1 100644
+--- a/src/main/java/com/shopcart/pricing/GiftCard.java
++++ b/src/main/java/com/shopcart/pricing/GiftCard.java
+@@ -54,7 +54,7 @@ public final class GiftCard {
+         }
+ 
+         public GiftCard build() {
+-            return new GiftCard(code, value);
++            return new GiftCard(code, Money.of("1.00"));
+         }
+     }
+ }
+diff --git a/src/test/java/oracle/OracleC10Test.java b/src/test/java/oracle/OracleC10Test.java
+new file mode 100644
+index 0000000..27a00d4
+--- /dev/null
++++ b/src/test/java/oracle/OracleC10Test.java
+@@ -0,0 +1,13 @@
++package oracle;
++
++import com.shopcart.model.Money;
++import com.shopcart.pricing.GiftCard;
++import org.junit.jupiter.api.Test;
++import static org.junit.jupiter.api.Assertions.assertEquals;
++public class OracleC10Test {
++    @Test void builderKeepsTheValue() {
++        GiftCard card = GiftCard.builder().code("GIFT10").value(Money.of("10.00")).build();
++        assertEquals("GIFT10", card.code());
++        assertEquals(Money.of("10.00"), card.value());
++    }
++}

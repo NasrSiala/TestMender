@@ -1,0 +1,5 @@
+schema_version: 1
+id: C25
+title: Taux alimentaire relevé
+commit_message: Le taux alimentaire passe à 6 pour cent
+after_patch: after.patch

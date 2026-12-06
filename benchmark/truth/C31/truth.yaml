@@ -1,0 +1,19 @@
+schema_version: 1
+id: C31
+label: REAL_BUG
+change_type: WRONG_OPERATOR
+misleading_message: false
+rationale: Taxe électronique divisée est REAL_BUG (WRONG_OPERATOR). Le correctif de
+  référence rétablit le comportement voulu et les tests qui le protègent.
+fix_patch: fix.patch
+oracle_tests:
+- oracle/OracleC31Test.java
+sentinels: []
+expected_failing_tests:
+- com.shopcart.checkout.CheckoutServiceTest#electronicsPairTotalsSeventyTwo
+- com.shopcart.checkout.CheckoutServiceTest#largeOrderHasFreeShipping
+- com.shopcart.tax.TaxCalculatorTest#electronicsRateIsTwenty
+difficulty: MEDIUM
+authors:
+- A
+- B

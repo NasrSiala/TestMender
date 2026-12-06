@@ -1,0 +1,42 @@
+# Catalogue des cas
+
+Répartition cible : 14 OBSOLETE_TEST, 13 REAL_BUG, 5 MIXED. Au moins 3 messages trompeurs.
+
+| ID | Étiquette | Type | Difficulté | Message trompeur |
+|---|---|---|---|---|
+| C01 | OBSOLETE_TEST | RENAME_METHOD | EASY | non |
+| C02 | OBSOLETE_TEST | CHANGE_SIGNATURE | MEDIUM | non |
+| C03 | OBSOLETE_TEST | CHANGE_RETURN_TYPE | MEDIUM | non |
+| C04 | OBSOLETE_TEST | MOVE_CLASS | EASY | non |
+| C05 | OBSOLETE_TEST | CHANGE_EXCEPTION_TYPE | MEDIUM | non |
+| C06 | OBSOLETE_TEST | BUSINESS_RULE_CHANGE | MEDIUM | non |
+| C07 | OBSOLETE_TEST | ROUNDING_POLICY_CHANGE | MEDIUM | non |
+| C08 | OBSOLETE_TEST | MESSAGE_FORMAT_CHANGE | EASY | non |
+| C09 | OBSOLETE_TEST | ENUM_STATE_ADDED | MEDIUM | non |
+| C10 | OBSOLETE_TEST | CONSTRUCTOR_TO_BUILDER | HARD | non |
+| C11 | REAL_BUG | OFF_BY_ONE | MEDIUM | non |
+| C12 | REAL_BUG | WRONG_OPERATOR | MEDIUM | oui |
+| C13 | REAL_BUG | BOUNDARY_CONDITION | EASY | non |
+| C14 | REAL_BUG | MISSING_NULL_CHECK | EASY | non |
+| C15 | REAL_BUG | ROUNDING_ERROR | HARD | non |
+| C16 | REAL_BUG | DISCOUNT_ORDER | MEDIUM | non |
+| C17 | REAL_BUG | LOST_STATE_UPDATE | HARD | non |
+| C18 | MIXED | WRONG_OPERATOR | HARD | oui |
+| C19 | OBSOLETE_TEST | BUSINESS_RULE_CHANGE | MEDIUM | non |
+| C20 | OBSOLETE_TEST | MESSAGE_FORMAT_CHANGE | EASY | non |
+| C21 | REAL_BUG | SWALLOWED_EXCEPTION | MEDIUM | non |
+| C22 | REAL_BUG | WRONG_FIELD | MEDIUM | non |
+| C23 | MIXED | BOUNDARY_CONDITION | HARD | oui |
+| C24 | MIXED | ROUNDING_POLICY_CHANGE | HARD | non |
+| C25 | OBSOLETE_TEST | BUSINESS_RULE_CHANGE | HARD | non |
+| C26 | REAL_BUG | SHARED_STATE_MUTATION | HARD | non |
+| C27 | MIXED | OFF_BY_ONE | HARD | non |
+| C28 | OBSOLETE_TEST | MESSAGE_FORMAT_CHANGE | EASY | non |
+| C29 | REAL_BUG | REFACTOR_WITH_REGRESSION | MEDIUM | non |
+| C30 | REAL_BUG | OFF_BY_ONE | MEDIUM | non |
+| C31 | REAL_BUG | WRONG_OPERATOR | MEDIUM | non |
+| C32 | MIXED | WRONG_FIELD | HARD | non |
+
+Comptes : MIXED 5, OBSOLETE_TEST 14, REAL_BUG 13.
+
+Un cas OBSOLETE_TEST change le code exprès : le correctif met les tests à jour et deux mutants doivent rester détectés. Un REAL_BUG laisse les tests justes. Un MIXED abîme le code et un test, tandis qu'un autre test reste rouge.

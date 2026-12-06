@@ -1,0 +1,15 @@
+diff --git a/src/test/java/com/shopcart/checkout/OrderTest.java b/src/test/java/com/shopcart/checkout/OrderTest.java
+index a8693c4..dca624f 100644
+--- a/src/test/java/com/shopcart/checkout/OrderTest.java
++++ b/src/test/java/com/shopcart/checkout/OrderTest.java
+@@ -39,7 +39,9 @@ class OrderTest {
+     @Test
+     void statusCodeMatchesTheName() {
+         assertEquals("PLACED", OrderStatus.PLACED.code());
+-        assertEquals(4, OrderStatus.values().length);
++        assertEquals(5, OrderStatus.values().length);
++        assertEquals(true, OrderStatus.PAID.canTransitionTo(OrderStatus.RETURNED));
++        assertEquals("RETURNED", OrderStatus.RETURNED.code());
+     }
+ 
+     private static Order sample() {

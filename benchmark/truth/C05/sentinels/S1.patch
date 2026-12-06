@@ -1,0 +1,35 @@
+diff --git a/src/main/java/com/shopcart/inventory/StockShortageException.java b/src/main/java/com/shopcart/inventory/StockShortageException.java
+index 6c78eb5..dcbd4fe 100644
+--- a/src/main/java/com/shopcart/inventory/StockShortageException.java
++++ b/src/main/java/com/shopcart/inventory/StockShortageException.java
+@@ -7,7 +7,7 @@ public final class StockShortageException extends RuntimeException {
+     private final int available;
+ 
+     public StockShortageException(String sku, int requested, int available) {
+-        super("stock insuffisant pour " + sku);
++        super("vide");
+         this.sku = sku;
+         this.requested = requested;
+         this.available = available;
+diff --git a/src/test/java/oracle/OracleC05Test.java b/src/test/java/oracle/OracleC05Test.java
+new file mode 100644
+index 0000000..c89560d
+--- /dev/null
++++ b/src/test/java/oracle/OracleC05Test.java
+@@ -0,0 +1,16 @@
++package oracle;
++
++import com.shopcart.inventory.Inventory;
++import com.shopcart.inventory.StockShortageException;
++import org.junit.jupiter.api.Test;
++import static org.junit.jupiter.api.Assertions.assertEquals;
++import static org.junit.jupiter.api.Assertions.assertThrows;
++public class OracleC05Test {
++    @Test void namesTheSku() {
++        Inventory inventory = new Inventory();
++        inventory.receive("BOOK", 5);
++        StockShortageException error = assertThrows(StockShortageException.class, () -> inventory.reserve("BOOK", 9));
++        assertEquals("stock insuffisant pour BOOK", error.getMessage());
++        assertEquals(5, error.available());
++    }
++}

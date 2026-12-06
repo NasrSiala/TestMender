@@ -1,0 +1,5 @@
+schema_version: 1
+id: C24
+title: Arrondi et attente du test
+commit_message: L'arrondi half up et une attente déjà modifiée
+after_patch: after.patch

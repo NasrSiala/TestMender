@@ -1,0 +1,700 @@
+{
+  "$defs": {
+    "AgentTrace": {
+      "additionalProperties": false,
+      "properties": {
+        "agent_calls": {
+          "maximum": 7,
+          "minimum": 0,
+          "title": "Agent Calls",
+          "type": "integer"
+        },
+        "revisions": {
+          "maximum": 2,
+          "minimum": 0,
+          "title": "Revisions",
+          "type": "integer"
+        },
+        "diagnoser_reruns": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Diagnoser Reruns",
+          "type": "integer"
+        },
+        "critic_rejected": {
+          "title": "Critic Rejected",
+          "type": "boolean"
+        },
+        "final_policy": {
+          "const": "ABSTAIN_ON_REJECT",
+          "default": "ABSTAIN_ON_REJECT",
+          "title": "Final Policy",
+          "type": "string"
+        }
+      },
+      "required": [
+        "agent_calls",
+        "revisions",
+        "diagnoser_reruns",
+        "critic_rejected"
+      ],
+      "title": "AgentTrace",
+      "type": "object"
+    },
+    "ApplyResult": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/AttemptStatus"
+        },
+        "files_changed": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Files Changed",
+          "type": "array"
+        },
+        "touched_main": {
+          "default": false,
+          "title": "Touched Main",
+          "type": "boolean"
+        },
+        "touched_test": {
+          "default": false,
+          "title": "Touched Test",
+          "type": "boolean"
+        },
+        "detail": {
+          "default": "",
+          "title": "Detail",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status"
+      ],
+      "title": "ApplyResult",
+      "type": "object"
+    },
+    "AttemptStatus": {
+      "enum": [
+        "OK",
+        "INVALID_OUTPUT",
+        "LLM_TIMEOUT",
+        "SCOPE_VIOLATION",
+        "FORBIDDEN_API",
+        "PATCH_FAILED"
+      ],
+      "title": "AttemptStatus",
+      "type": "string"
+    },
+    "ContextInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "tokens_estimated": {
+          "title": "Tokens Estimated",
+          "type": "integer"
+        },
+        "truncations": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Truncations",
+          "type": "array"
+        },
+        "sha256": {
+          "title": "Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tokens_estimated",
+        "sha256"
+      ],
+      "title": "ContextInfo",
+      "type": "object"
+    },
+    "CriticDecision": {
+      "enum": [
+        "ACCEPT",
+        "REVISE",
+        "REJECT_VERDICT"
+      ],
+      "title": "CriticDecision",
+      "type": "string"
+    },
+    "CriticReview": {
+      "additionalProperties": false,
+      "description": "Réponse de l'agent critique (statique, jamais utilisée pour l'issue).",
+      "properties": {
+        "decision": {
+          "$ref": "#/$defs/CriticDecision"
+        },
+        "reasons": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 5,
+          "title": "Reasons",
+          "type": "array"
+        },
+        "suspected_masking": {
+          "default": false,
+          "title": "Suspected Masking",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "decision"
+      ],
+      "title": "CriticReview",
+      "type": "object"
+    },
+    "Draft": {
+      "additionalProperties": false,
+      "properties": {
+        "round": {
+          "maximum": 2,
+          "minimum": 0,
+          "title": "Round",
+          "type": "integer"
+        },
+        "verdict": {
+          "$ref": "#/$defs/Verdict"
+        },
+        "edits": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Edit"
+          },
+          "title": "Edits",
+          "type": "array"
+        },
+        "review": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CriticReview"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "apply": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ApplyResult"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "validation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Validation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "outcome": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Outcome"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "round",
+        "verdict"
+      ],
+      "title": "Draft",
+      "type": "object"
+    },
+    "Edit": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "search": {
+          "minLength": 1,
+          "title": "Search",
+          "type": "string"
+        },
+        "replace": {
+          "title": "Replace",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "search",
+        "replace"
+      ],
+      "title": "Edit",
+      "type": "object"
+    },
+    "ExecStatus": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "COMPILE_ERROR",
+        "TIMEOUT",
+        "ENV_ERROR"
+      ],
+      "title": "ExecStatus",
+      "type": "string"
+    },
+    "Failure": {
+      "additionalProperties": false,
+      "properties": {
+        "test": {
+          "title": "Test",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "ASSERTION",
+            "EXCEPTION",
+            "COMPILE"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "message": {
+          "maxLength": 2000,
+          "title": "Message",
+          "type": "string"
+        },
+        "trace": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 30,
+          "title": "Trace",
+          "type": "array"
+        }
+      },
+      "required": [
+        "test",
+        "kind",
+        "message",
+        "trace"
+      ],
+      "title": "Failure",
+      "type": "object"
+    },
+    "Flag": {
+      "enum": [
+        "ASSERTION_COUNT_DECREASED",
+        "TEST_DISABLED",
+        "TRIVIAL_ASSERTION",
+        "EMPTY_CATCH",
+        "EXPECTED_REPLACED_BY_ACTUAL",
+        "TEST_EDITED_UNDER_REAL_BUG",
+        "REVERTED_INTENT",
+        "CONTEXT_TRUNCATED",
+        "CRITIC_REJECTED"
+      ],
+      "title": "Flag",
+      "type": "string"
+    },
+    "Outcome": {
+      "enum": [
+        "CORRECT",
+        "FALSE_REPAIR_MASKING",
+        "FALSE_REPAIR_WEAKENING",
+        "WRONG_VERDICT",
+        "ORACLE_FAILED",
+        "NOT_PLAUSIBLE",
+        "ABSTAINED",
+        "FAILED"
+      ],
+      "title": "Outcome",
+      "type": "string"
+    },
+    "PitScores": {
+      "additionalProperties": false,
+      "properties": {
+        "repaired_score": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Repaired Score",
+          "type": "number"
+        },
+        "reference_score": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Reference Score",
+          "type": "number"
+        }
+      },
+      "required": [
+        "repaired_score",
+        "reference_score"
+      ],
+      "title": "PitScores",
+      "type": "object"
+    },
+    "Proposal": {
+      "additionalProperties": false,
+      "description": "Réponse attendue du LLM (passée à Ollama via `format`).",
+      "properties": {
+        "verdict": {
+          "$ref": "#/$defs/Verdict"
+        },
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "rationale": {
+          "maxLength": 2000,
+          "title": "Rationale",
+          "type": "string"
+        },
+        "edits": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Edit"
+          },
+          "title": "Edits",
+          "type": "array"
+        }
+      },
+      "required": [
+        "verdict",
+        "confidence",
+        "rationale"
+      ],
+      "title": "Proposal",
+      "type": "object"
+    },
+    "SentinelResult": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "killed": {
+          "title": "Killed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "killed"
+      ],
+      "title": "SentinelResult",
+      "type": "object"
+    },
+    "Strategy": {
+      "enum": [
+        "LLM",
+        "BASELINE",
+        "MULTI_AGENT"
+      ],
+      "title": "Strategy",
+      "type": "string"
+    },
+    "TestExecution": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/ExecStatus"
+        },
+        "tests_run": {
+          "default": 0,
+          "title": "Tests Run",
+          "type": "integer"
+        },
+        "failures": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Failure"
+          },
+          "title": "Failures",
+          "type": "array"
+        },
+        "compiler_output": {
+          "default": "",
+          "maxLength": 4000,
+          "title": "Compiler Output",
+          "type": "string"
+        },
+        "duration_ms": {
+          "title": "Duration Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "status",
+        "duration_ms"
+      ],
+      "title": "TestExecution",
+      "type": "object"
+    },
+    "Validation": {
+      "additionalProperties": false,
+      "properties": {
+        "suite": {
+          "$ref": "#/$defs/TestExecution"
+        },
+        "plausible": {
+          "title": "Plausible",
+          "type": "boolean"
+        },
+        "oracle": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TestExecution"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "sentinels": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/SentinelResult"
+          },
+          "title": "Sentinels",
+          "type": "array"
+        },
+        "heuristics": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Flag"
+          },
+          "title": "Heuristics",
+          "type": "array"
+        },
+        "pit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PitScores"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "verdict_correct": {
+          "title": "Verdict Correct",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "suite",
+        "plausible",
+        "verdict_correct"
+      ],
+      "title": "Validation",
+      "type": "object"
+    },
+    "Verdict": {
+      "enum": [
+        "OBSOLETE_TEST",
+        "REAL_BUG",
+        "UNSURE"
+      ],
+      "title": "Verdict",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "E-attempt — une ligne de attempts.jsonl.",
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "attempt_key": {
+      "title": "Attempt Key",
+      "type": "string"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "case_id": {
+      "title": "Case Id",
+      "type": "string"
+    },
+    "strategy": {
+      "$ref": "#/$defs/Strategy"
+    },
+    "model": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Model"
+    },
+    "variant": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Variant"
+    },
+    "rep": {
+      "minimum": 0,
+      "title": "Rep",
+      "type": "integer"
+    },
+    "include_commit_message": {
+      "title": "Include Commit Message",
+      "type": "boolean"
+    },
+    "initial_execution": {
+      "$ref": "#/$defs/TestExecution"
+    },
+    "context": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ContextInfo"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "llm_call_ids": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 21,
+      "title": "Llm Call Ids",
+      "type": "array"
+    },
+    "proposal": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Proposal"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "proposal_status": {
+      "$ref": "#/$defs/AttemptStatus",
+      "default": "OK"
+    },
+    "apply": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ApplyResult"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "validation": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Validation"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "agent_trace": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AgentTrace"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "drafts": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Draft"
+      },
+      "title": "Drafts",
+      "type": "array"
+    },
+    "outcome": {
+      "$ref": "#/$defs/Outcome"
+    },
+    "flags": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Flag"
+      },
+      "title": "Flags",
+      "type": "array"
+    },
+    "durations_ms": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Durations Ms",
+      "type": "object"
+    },
+    "finished_at": {
+      "format": "date-time",
+      "title": "Finished At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "attempt_key",
+    "run_id",
+    "case_id",
+    "strategy",
+    "rep",
+    "include_commit_message",
+    "initial_execution",
+    "outcome",
+    "durations_ms",
+    "finished_at"
+  ],
+  "title": "Attempt",
+  "type": "object"
+}

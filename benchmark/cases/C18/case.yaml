@@ -1,0 +1,5 @@
+schema_version: 1
+id: C18
+title: Remise et plafond
+commit_message: There is a bug in the discount sign
+after_patch: after.patch

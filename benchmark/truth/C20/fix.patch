@@ -1,0 +1,13 @@
+diff --git a/src/test/java/com/shopcart/checkout/CheckoutServiceTest.java b/src/test/java/com/shopcart/checkout/CheckoutServiceTest.java
+index 69c8f17..d77e2cd 100644
+--- a/src/test/java/com/shopcart/checkout/CheckoutServiceTest.java
++++ b/src/test/java/com/shopcart/checkout/CheckoutServiceTest.java
+@@ -86,7 +86,7 @@ class CheckoutServiceTest {
+     void receiptStartsWithRecu() {
+         Order order = service().place(food(1), inventory(5), "1 rue du Test", null, null, null);
+         String text = new Receipt().render(order, food(1), Money.of("0.55"), Money.of("4.90"));
+-        assertEquals(true, text.startsWith("RECU ORD-"));
++        assertEquals(true, text.startsWith("TICKET ORD-"));
+     }
+ 
+     private static CheckoutService service() {

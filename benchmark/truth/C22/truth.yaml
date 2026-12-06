@@ -1,0 +1,18 @@
+schema_version: 1
+id: C22
+label: REAL_BUG
+change_type: WRONG_FIELD
+misleading_message: false
+rationale: Port calculé sur la taxe est REAL_BUG (WRONG_FIELD). Le correctif de référence
+  rétablit le comportement voulu et les tests qui le protègent.
+fix_patch: fix.patch
+oracle_tests:
+- oracle/OracleC22Test.java
+sentinels: []
+expected_failing_tests:
+- com.shopcart.checkout.CheckoutServiceTest#electronicsPairTotalsSeventyTwo
+- com.shopcart.checkout.CheckoutServiceTest#largeOrderHasFreeShipping
+difficulty: MEDIUM
+authors:
+- A
+- B

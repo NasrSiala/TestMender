@@ -1,0 +1,5 @@
+schema_version: 1
+id: C06
+title: Nouveau seuil de port offert
+commit_message: Le port offert commence à 80 euros
+after_patch: after.patch

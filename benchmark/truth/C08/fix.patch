@@ -1,0 +1,13 @@
+diff --git a/src/test/java/com/shopcart/inventory/InventoryTest.java b/src/test/java/com/shopcart/inventory/InventoryTest.java
+index 2ed9b47..a45b093 100644
+--- a/src/test/java/com/shopcart/inventory/InventoryTest.java
++++ b/src/test/java/com/shopcart/inventory/InventoryTest.java
+@@ -19,7 +19,7 @@ class InventoryTest {
+         Inventory inventory = stocked();
+         InsufficientStockException error = assertThrows(
+                 InsufficientStockException.class, () -> inventory.reserve("BOOK", 9));
+-        assertEquals("stock insuffisant pour BOOK", error.getMessage());
++        assertEquals("rupture de stock : BOOK", error.getMessage());
+         assertEquals(5, error.available());
+     }
+ 

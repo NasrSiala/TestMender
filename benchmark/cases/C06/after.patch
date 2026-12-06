@@ -1,0 +1,13 @@
+diff --git a/src/main/java/com/shopcart/shipping/ShippingCalculator.java b/src/main/java/com/shopcart/shipping/ShippingCalculator.java
+index d69a0e5..43819bd 100644
+--- a/src/main/java/com/shopcart/shipping/ShippingCalculator.java
++++ b/src/main/java/com/shopcart/shipping/ShippingCalculator.java
+@@ -5,7 +5,7 @@ import com.shopcart.model.Money;
+ /** Frais fixes, offerts strictement au-dessus du seuil. */
+ public final class ShippingCalculator {
+ 
+-    public static final String THRESHOLD = "50.00";
++    public static final String THRESHOLD = "80.00";
+     public static final String FLAT_FEE = "4.90";
+ 
+     public Money quote(Money merchandise) {

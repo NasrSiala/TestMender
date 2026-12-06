@@ -1,0 +1,5 @@
+schema_version: 1
+id: C05
+title: Exception de rupture renommée
+commit_message: Renomme l'exception levée quand le stock manque
+after_patch: after.patch

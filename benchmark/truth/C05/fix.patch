@@ -1,0 +1,45 @@
+diff --git a/src/test/java/com/shopcart/checkout/CheckoutServiceTest.java b/src/test/java/com/shopcart/checkout/CheckoutServiceTest.java
+index 69c8f17..6bb9de9 100644
+--- a/src/test/java/com/shopcart/checkout/CheckoutServiceTest.java
++++ b/src/test/java/com/shopcart/checkout/CheckoutServiceTest.java
+@@ -1,6 +1,6 @@
+ package com.shopcart.checkout;
+ 
+-import com.shopcart.inventory.InsufficientStockException;
++import com.shopcart.inventory.StockShortageException;
+ import com.shopcart.inventory.Inventory;
+ import com.shopcart.model.Cart;
+ import com.shopcart.model.Money;
+@@ -69,7 +69,7 @@ class CheckoutServiceTest {
+ 
+     @Test
+     void insufficientStockPropagates() {
+-        assertThrows(InsufficientStockException.class,
++        assertThrows(StockShortageException.class,
+                 () -> service().place(food(1), inventory(0), "1 rue du Test", null, null, null));
+     }
+ 
+diff --git a/src/test/java/com/shopcart/inventory/InventoryTest.java b/src/test/java/com/shopcart/inventory/InventoryTest.java
+index 2ed9b47..56cb274 100644
+--- a/src/test/java/com/shopcart/inventory/InventoryTest.java
++++ b/src/test/java/com/shopcart/inventory/InventoryTest.java
+@@ -17,8 +17,8 @@ class InventoryTest {
+     @Test
+     void insufficientStockNamesTheSku() {
+         Inventory inventory = stocked();
+-        InsufficientStockException error = assertThrows(
+-                InsufficientStockException.class, () -> inventory.reserve("BOOK", 9));
++        StockShortageException error = assertThrows(
++                StockShortageException.class, () -> inventory.reserve("BOOK", 9));
+         assertEquals("stock insuffisant pour BOOK", error.getMessage());
+         assertEquals(5, error.available());
+     }
+@@ -58,7 +58,7 @@ class InventoryTest {
+     void secondReserveSeesTheReducedStock() {
+         Inventory inventory = stocked();
+         inventory.reserve("BOOK", 4);
+-        assertThrows(InsufficientStockException.class, () -> inventory.reserve("BOOK", 2));
++        assertThrows(StockShortageException.class, () -> inventory.reserve("BOOK", 2));
+     }
+ 
+     @Test

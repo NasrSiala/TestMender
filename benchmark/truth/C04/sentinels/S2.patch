@@ -1,0 +1,13 @@
+diff --git a/src/main/java/com/shopcart/model/GiftCard.java b/src/main/java/com/shopcart/model/GiftCard.java
+index a4e2041..9a6e180 100644
+--- a/src/main/java/com/shopcart/model/GiftCard.java
++++ b/src/main/java/com/shopcart/model/GiftCard.java
+@@ -16,7 +16,7 @@ public final class GiftCard {
+             throw new IllegalArgumentException("valeur invalide");
+         }
+         this.code = code.trim();
+-        this.value = value;
++        this.value = Money.of("1.00");
+     }
+ 
+     public String code() {

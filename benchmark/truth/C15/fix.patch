@@ -1,0 +1,13 @@
+diff --git a/src/main/java/com/shopcart/model/Money.java b/src/main/java/com/shopcart/model/Money.java
+index 4d5b642..960dbde 100644
+--- a/src/main/java/com/shopcart/model/Money.java
++++ b/src/main/java/com/shopcart/model/Money.java
+@@ -54,7 +54,7 @@ public final class Money implements Comparable<Money> {
+             throw new IllegalArgumentException("pourcentage hors de 0..100");
+         }
+         BigDecimal rate = BigDecimal.valueOf(percent).movePointLeft(2);
+-        return new Money(amount.multiply(rate).add(new BigDecimal("0.01")));
++        return new Money(amount.multiply(rate));
+     }
+ 
+     public boolean isZero() {

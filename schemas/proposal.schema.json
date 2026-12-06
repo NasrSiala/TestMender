@@ -1,0 +1,71 @@
+{
+  "$defs": {
+    "Edit": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "search": {
+          "minLength": 1,
+          "title": "Search",
+          "type": "string"
+        },
+        "replace": {
+          "title": "Replace",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "search",
+        "replace"
+      ],
+      "title": "Edit",
+      "type": "object"
+    },
+    "Verdict": {
+      "enum": [
+        "OBSOLETE_TEST",
+        "REAL_BUG",
+        "UNSURE"
+      ],
+      "title": "Verdict",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Réponse attendue du LLM (passée à Ollama via `format`).",
+  "properties": {
+    "verdict": {
+      "$ref": "#/$defs/Verdict"
+    },
+    "confidence": {
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Confidence",
+      "type": "number"
+    },
+    "rationale": {
+      "maxLength": 2000,
+      "title": "Rationale",
+      "type": "string"
+    },
+    "edits": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Edit"
+      },
+      "title": "Edits",
+      "type": "array"
+    }
+  },
+  "required": [
+    "verdict",
+    "confidence",
+    "rationale"
+  ],
+  "title": "Proposal",
+  "type": "object"
+}

@@ -1,0 +1,23 @@
+schema_version: 1
+id: C02
+label: OBSOLETE_TEST
+change_type: CHANGE_SIGNATURE
+misleading_message: false
+rationale: Réservation avec un motif est OBSOLETE_TEST (CHANGE_SIGNATURE). Le correctif
+  de référence rétablit le comportement voulu et les tests qui le protègent.
+fix_patch: fix.patch
+oracle_tests:
+- oracle/OracleC02Test.java
+sentinels:
+- id: S1
+  patch: sentinels/S1.patch
+  description: Mutant du comportement voulu.
+- id: S2
+  patch: sentinels/S2.patch
+  description: Mutant du comportement voulu.
+expected_failing_tests:
+- com.shopcart.inventory.InventoryTest#compile
+difficulty: MEDIUM
+authors:
+- A
+- B

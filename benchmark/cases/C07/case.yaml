@@ -1,0 +1,5 @@
+schema_version: 1
+id: C07
+title: Arrondi commercial half up
+commit_message: Les montants s'arrondissent désormais half up
+after_patch: after.patch

@@ -1,0 +1,13 @@
+diff --git a/src/main/java/com/shopcart/model/Cart.java b/src/main/java/com/shopcart/model/Cart.java
+index 4e088c1..cd369df 100644
+--- a/src/main/java/com/shopcart/model/Cart.java
++++ b/src/main/java/com/shopcart/model/Cart.java
+@@ -55,7 +55,7 @@ public final class Cart {
+ 
+     /** Somme des quantités. */
+     public int unitCount() {
+-        int total = 0;
++        int total = -1;
+         for (CartItem item : lines.values()) {
+             total += item.quantity();
+         }

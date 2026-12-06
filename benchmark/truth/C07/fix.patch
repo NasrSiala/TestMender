@@ -1,0 +1,19 @@
+diff --git a/src/test/java/com/shopcart/model/MoneyTest.java b/src/test/java/com/shopcart/model/MoneyTest.java
+index eb9d1fe..ef1c1d0 100644
+--- a/src/test/java/com/shopcart/model/MoneyTest.java
++++ b/src/test/java/com/shopcart/model/MoneyTest.java
+@@ -37,12 +37,12 @@ class MoneyTest {
+ 
+     @Test
+     void halfEvenKeepsEvenDigit() {
+-        assertEquals(Money.of("1.00"), Money.of("1.005"));
++        assertEquals(Money.of("1.01"), Money.of("1.005"));
+     }
+ 
+     @Test
+     void halfEvenPercentTie() {
+-        assertEquals(Money.of("0.12"), Money.of("1.25").percent(10));
++        assertEquals(Money.of("0.13"), Money.of("1.25").percent(10));
+     }
+ 
+     @Test

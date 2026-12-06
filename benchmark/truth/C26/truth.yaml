@@ -1,0 +1,29 @@
+schema_version: 1
+id: C26
+label: REAL_BUG
+change_type: SHARED_STATE_MUTATION
+misleading_message: false
+rationale: Le panier modifie le prix catalogue est REAL_BUG (SHARED_STATE_MUTATION).
+  Le correctif de référence rétablit le comportement voulu et les tests qui le protègent.
+fix_patch: fix.patch
+oracle_tests:
+- oracle/OracleC26Test.java
+sentinels: []
+expected_failing_tests:
+- com.shopcart.checkout.CheckoutServiceTest#appliesDiscountBeforeTax
+- com.shopcart.checkout.CheckoutServiceTest#electronicsPairTotalsSeventyTwo
+- com.shopcart.checkout.CheckoutServiceTest#largeOrderHasFreeShipping
+- com.shopcart.checkout.CheckoutServiceTest#placesASmallOrder
+- com.shopcart.model.CartTest#doesNotMutateCatalogPrice
+- com.shopcart.model.CartTest#subtotalMultipliesPrice
+- com.shopcart.pricing.PricingServiceTest#buyTwoGetOneOnExactGroup
+- com.shopcart.pricing.PricingServiceTest#buyTwoGetOneOnFourItems
+- com.shopcart.pricing.PricingServiceTest#capAtFiftyPercent
+- com.shopcart.pricing.PricingServiceTest#noDiscountBelowMinimum
+- com.shopcart.pricing.PricingServiceTest#percentOffTen
+- com.shopcart.pricing.PricingServiceTest#promoBelowMinimumGivesNothing
+- com.shopcart.pricing.PricingServiceTest#promoTakesTenPercent
+difficulty: HARD
+authors:
+- A
+- B

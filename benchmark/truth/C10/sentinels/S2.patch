@@ -1,0 +1,13 @@
+diff --git a/src/main/java/com/shopcart/pricing/GiftCard.java b/src/main/java/com/shopcart/pricing/GiftCard.java
+index ee32706..d7cd977 100644
+--- a/src/main/java/com/shopcart/pricing/GiftCard.java
++++ b/src/main/java/com/shopcart/pricing/GiftCard.java
+@@ -22,7 +22,7 @@ public final class GiftCard {
+     }
+ 
+     public String code() {
+-        return code;
++        return "X";
+     }
+ 
+     public Money value() {

@@ -1,0 +1,5 @@
+schema_version: 1
+id: C20
+title: En-tête de reçu
+commit_message: L'en-tête du reçu devient TICKET
+after_patch: after.patch

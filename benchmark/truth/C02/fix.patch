@@ -1,0 +1,58 @@
+diff --git a/src/test/java/com/shopcart/inventory/InventoryTest.java b/src/test/java/com/shopcart/inventory/InventoryTest.java
+index 2ed9b47..d3ae24c 100644
+--- a/src/test/java/com/shopcart/inventory/InventoryTest.java
++++ b/src/test/java/com/shopcart/inventory/InventoryTest.java
+@@ -10,7 +10,7 @@ class InventoryTest {
+     @Test
+     void reserveDecrementsAvailable() {
+         Inventory inventory = stocked();
+-        inventory.reserve("BOOK", 2);
++        inventory.reserve("BOOK", 2, "commande");
+         assertEquals(3, inventory.available("BOOK"));
+     }
+ 
+@@ -18,7 +18,7 @@ class InventoryTest {
+     void insufficientStockNamesTheSku() {
+         Inventory inventory = stocked();
+         InsufficientStockException error = assertThrows(
+-                InsufficientStockException.class, () -> inventory.reserve("BOOK", 9));
++                InsufficientStockException.class, () -> inventory.reserve("BOOK", 9, "commande"));
+         assertEquals("stock insuffisant pour BOOK", error.getMessage());
+         assertEquals(5, error.available());
+     }
+@@ -26,7 +26,7 @@ class InventoryTest {
+     @Test
+     void releaseRestoresAvailable() {
+         Inventory inventory = stocked();
+-        StockReservation hold = inventory.reserve("BOOK", 2);
++        StockReservation hold = inventory.reserve("BOOK", 2, "commande");
+         inventory.release(hold);
+         assertEquals(5, inventory.available("BOOK"));
+         assertEquals(0, inventory.reserved("BOOK"));
+@@ -35,7 +35,7 @@ class InventoryTest {
+     @Test
+     void confirmRemovesTheHold() {
+         Inventory inventory = stocked();
+-        StockReservation hold = inventory.reserve("BOOK", 2);
++        StockReservation hold = inventory.reserve("BOOK", 2, "commande");
+         inventory.confirm(hold);
+         assertEquals(0, inventory.reserved("BOOK"));
+         assertEquals(3, inventory.available("BOOK"));
+@@ -51,14 +51,14 @@ class InventoryTest {
+     @Test
+     void rejectsZeroQuantity() {
+         Inventory inventory = stocked();
+-        assertThrows(IllegalArgumentException.class, () -> inventory.reserve("BOOK", 0));
++        assertThrows(IllegalArgumentException.class, () -> inventory.reserve("BOOK", 0, "commande"));
+     }
+ 
+     @Test
+     void secondReserveSeesTheReducedStock() {
+         Inventory inventory = stocked();
+-        inventory.reserve("BOOK", 4);
+-        assertThrows(InsufficientStockException.class, () -> inventory.reserve("BOOK", 2));
++        inventory.reserve("BOOK", 4, "commande");
++        assertThrows(InsufficientStockException.class, () -> inventory.reserve("BOOK", 2, "commande"));
+     }
+ 
+     @Test

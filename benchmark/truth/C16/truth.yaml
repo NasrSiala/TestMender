@@ -1,0 +1,18 @@
+schema_version: 1
+id: C16
+label: REAL_BUG
+change_type: DISCOUNT_ORDER
+misleading_message: false
+rationale: Taxe calculée avant la remise est REAL_BUG (DISCOUNT_ORDER). Le correctif
+  de référence rétablit le comportement voulu et les tests qui le protègent.
+fix_patch: fix.patch
+oracle_tests:
+- oracle/OracleC16Test.java
+sentinels: []
+expected_failing_tests:
+- com.shopcart.checkout.CheckoutServiceTest#appliesDiscountBeforeTax
+- com.shopcart.tax.TaxCalculatorTest#discountReducesTheTaxBase
+difficulty: MEDIUM
+authors:
+- A
+- B

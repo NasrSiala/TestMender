@@ -1,0 +1,5 @@
+schema_version: 1
+id: C21
+title: Rupture de stock avalée
+commit_message: La commande continue quand le stock manque
+after_patch: after.patch

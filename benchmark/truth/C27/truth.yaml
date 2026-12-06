@@ -1,0 +1,18 @@
+schema_version: 1
+id: C27
+label: MIXED
+change_type: OFF_BY_ONE
+misleading_message: false
+rationale: Articles offerts et test déjà aligné est MIXED (OFF_BY_ONE). Le correctif
+  de référence rétablit le comportement voulu et les tests qui le protègent.
+fix_patch: fix.patch
+oracle_tests:
+- oracle/OracleC27Test.java
+sentinels: []
+expected_failing_tests:
+- com.shopcart.pricing.PricingServiceTest#buyTwoGetOneOnFourItems
+- com.shopcart.pricing.PricingServiceTest#buyTwoGetOneOnSixItems
+difficulty: HARD
+authors:
+- A
+- B

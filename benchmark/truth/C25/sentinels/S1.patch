@@ -1,0 +1,33 @@
+diff --git a/src/main/java/com/shopcart/tax/TaxCalculator.java b/src/main/java/com/shopcart/tax/TaxCalculator.java
+index 33c8447..cdaa443 100644
+--- a/src/main/java/com/shopcart/tax/TaxCalculator.java
++++ b/src/main/java/com/shopcart/tax/TaxCalculator.java
+@@ -15,7 +15,7 @@ public final class TaxCalculator {
+             throw new IllegalArgumentException("catégorie nulle");
+         }
+         return switch (category) {
+-            case FOOD -> 600;
++            case FOOD -> 0;
+             case BOOKS -> 550;
+             case ELECTRONICS, OTHER -> 2000;
+         };
+diff --git a/src/test/java/oracle/OracleC25Test.java b/src/test/java/oracle/OracleC25Test.java
+new file mode 100644
+index 0000000..6231345
+--- /dev/null
++++ b/src/test/java/oracle/OracleC25Test.java
+@@ -0,0 +1,14 @@
++package oracle;
++
++import com.shopcart.model.Category;
++import com.shopcart.model.Money;
++import com.shopcart.tax.TaxCalculator;
++import org.junit.jupiter.api.Test;
++import static org.junit.jupiter.api.Assertions.assertEquals;
++public class OracleC25Test {
++    @Test void foodIsSixPercent() {
++        TaxCalculator taxes = new TaxCalculator();
++        assertEquals(600, taxes.rateBasisPoints(Category.FOOD));
++        assertEquals(Money.of("0.60"), taxes.taxOn(Money.of("10.00"), Category.FOOD));
++    }
++}

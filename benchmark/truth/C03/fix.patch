@@ -1,0 +1,37 @@
+diff --git a/src/test/java/com/shopcart/shipping/ShippingCalculatorTest.java b/src/test/java/com/shopcart/shipping/ShippingCalculatorTest.java
+index 5ab356c..6d2ea11 100644
+--- a/src/test/java/com/shopcart/shipping/ShippingCalculatorTest.java
++++ b/src/test/java/com/shopcart/shipping/ShippingCalculatorTest.java
+@@ -12,27 +12,27 @@ class ShippingCalculatorTest {
+ 
+     @Test
+     void feeBelowThreshold() {
+-        assertEquals(Money.of("4.90"), shipping.quote(Money.of("10.00")));
++        assertEquals("4.90", shipping.quote(Money.of("10.00")));
+     }
+ 
+     @Test
+     void freeAboveThreshold() {
+-        assertEquals(Money.zero(), shipping.quote(Money.of("60.00")));
++        assertEquals("0.00", shipping.quote(Money.of("60.00")));
+     }
+ 
+     @Test
+     void exactThresholdStillPays() {
+-        assertEquals(Money.of("4.90"), shipping.quote(Money.of("50.00")));
++        assertEquals("4.90", shipping.quote(Money.of("50.00")));
+     }
+ 
+     @Test
+     void thresholdIsExclusive() {
+-        assertEquals(Money.of("4.90"), shipping.quote(Money.of("50.00")));
++        assertEquals("4.90", shipping.quote(Money.of("50.00")));
+     }
+ 
+     @Test
+     void farAboveThresholdIsFree() {
+-        assertEquals(Money.zero(), shipping.quote(Money.of("100.00")));
++        assertEquals("0.00", shipping.quote(Money.of("100.00")));
+     }
+ 
+     @Test

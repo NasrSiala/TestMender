@@ -1,0 +1,5 @@
+schema_version: 1
+id: C11
+title: Offre deux pour un trop généreuse
+commit_message: Le calcul des articles offerts change de pas
+after_patch: after.patch

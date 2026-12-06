@@ -1,0 +1,23 @@
+schema_version: 1
+id: C20
+label: OBSOLETE_TEST
+change_type: MESSAGE_FORMAT_CHANGE
+misleading_message: false
+rationale: En-tête de reçu est OBSOLETE_TEST (MESSAGE_FORMAT_CHANGE). Le correctif
+  de référence rétablit le comportement voulu et les tests qui le protègent.
+fix_patch: fix.patch
+oracle_tests:
+- oracle/OracleC20Test.java
+sentinels:
+- id: S1
+  patch: sentinels/S1.patch
+  description: Mutant du comportement voulu.
+- id: S2
+  patch: sentinels/S2.patch
+  description: Mutant du comportement voulu.
+expected_failing_tests:
+- com.shopcart.checkout.CheckoutServiceTest#receiptStartsWithRecu
+difficulty: EASY
+authors:
+- A
+- B

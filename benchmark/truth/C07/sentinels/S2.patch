@@ -1,0 +1,13 @@
+diff --git a/src/main/java/com/shopcart/model/Money.java b/src/main/java/com/shopcart/model/Money.java
+index 51b76e9..589af7e 100644
+--- a/src/main/java/com/shopcart/model/Money.java
++++ b/src/main/java/com/shopcart/model/Money.java
+@@ -8,7 +8,7 @@ import java.util.Objects;
+ public final class Money implements Comparable<Money> {
+ 
+     public static final int SCALE = 2;
+-    public static final RoundingMode ROUNDING = RoundingMode.HALF_UP;
++    public static final RoundingMode ROUNDING = RoundingMode.DOWN;
+ 
+     private final BigDecimal amount;
+ 

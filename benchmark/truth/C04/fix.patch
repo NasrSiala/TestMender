@@ -1,0 +1,11 @@
+diff --git a/src/test/java/com/shopcart/pricing/GiftCardTest.java b/src/test/java/com/shopcart/pricing/GiftCardTest.java
+index 58b0568..8269710 100644
+--- a/src/test/java/com/shopcart/pricing/GiftCardTest.java
++++ b/src/test/java/com/shopcart/pricing/GiftCardTest.java
+@@ -1,5 +1,6 @@
+ package com.shopcart.pricing;
+ 
++import com.shopcart.model.GiftCard;
+ import com.shopcart.model.Money;
+ import org.junit.jupiter.api.Test;
+ 

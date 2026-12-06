@@ -1,0 +1,13 @@
+diff --git a/src/main/java/com/shopcart/checkout/CheckoutService.java b/src/main/java/com/shopcart/checkout/CheckoutService.java
+index b130d4f..b31dd3a 100644
+--- a/src/main/java/com/shopcart/checkout/CheckoutService.java
++++ b/src/main/java/com/shopcart/checkout/CheckoutService.java
+@@ -48,7 +48,7 @@ public final class CheckoutService {
+         }
+         Money net = pricing.merchandiseTotal(cart, percent, offer, promo);
+         Money tax = taxes.taxAfterDiscount(cart, net);
+-        Money carriage = shipping.quote(tax);
++        Money carriage = shipping.quote(net);
+         Money total = net.plus(tax).plus(carriage);
+         for (StockReservation hold : lastHolds) {
+             inventory.confirm(hold);

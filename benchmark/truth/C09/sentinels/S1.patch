@@ -1,0 +1,31 @@
+diff --git a/src/main/java/com/shopcart/checkout/OrderStatus.java b/src/main/java/com/shopcart/checkout/OrderStatus.java
+index a860d5f..3c34eeb 100644
+--- a/src/main/java/com/shopcart/checkout/OrderStatus.java
++++ b/src/main/java/com/shopcart/checkout/OrderStatus.java
+@@ -17,7 +17,7 @@ public enum OrderStatus {
+         }
+         return switch (this) {
+             case PLACED -> next == PAID || next == CANCELLED;
+-            case PAID -> next == SHIPPED || next == RETURNED;
++            case PAID -> next == SHIPPED;
+             case SHIPPED, CANCELLED, RETURNED -> false;
+         };
+     }
+diff --git a/src/test/java/oracle/OracleC09Test.java b/src/test/java/oracle/OracleC09Test.java
+new file mode 100644
+index 0000000..be872c2
+--- /dev/null
++++ b/src/test/java/oracle/OracleC09Test.java
+@@ -0,0 +1,12 @@
++package oracle;
++
++import com.shopcart.checkout.OrderStatus;
++import org.junit.jupiter.api.Test;
++import static org.junit.jupiter.api.Assertions.assertEquals;
++public class OracleC09Test {
++    @Test void returnedIsReachable() {
++        assertEquals(5, OrderStatus.values().length);
++        assertEquals(true, OrderStatus.PAID.canTransitionTo(OrderStatus.RETURNED));
++        assertEquals("RETURNED", OrderStatus.RETURNED.code());
++    }
++}

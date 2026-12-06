@@ -1,0 +1,26 @@
+diff --git a/src/main/java/com/shopcart/checkout/CheckoutService.java b/src/main/java/com/shopcart/checkout/CheckoutService.java
+index b130d4f..b31dd3a 100644
+--- a/src/main/java/com/shopcart/checkout/CheckoutService.java
++++ b/src/main/java/com/shopcart/checkout/CheckoutService.java
+@@ -48,7 +48,7 @@ public final class CheckoutService {
+         }
+         Money net = pricing.merchandiseTotal(cart, percent, offer, promo);
+         Money tax = taxes.taxAfterDiscount(cart, net);
+-        Money carriage = shipping.quote(tax);
++        Money carriage = shipping.quote(net);
+         Money total = net.plus(tax).plus(carriage);
+         for (StockReservation hold : lastHolds) {
+             inventory.confirm(hold);
+diff --git a/src/test/java/com/shopcart/checkout/CheckoutServiceTest.java b/src/test/java/com/shopcart/checkout/CheckoutServiceTest.java
+index 1d80744..69c8f17 100644
+--- a/src/test/java/com/shopcart/checkout/CheckoutServiceTest.java
++++ b/src/test/java/com/shopcart/checkout/CheckoutServiceTest.java
+@@ -56,7 +56,7 @@ class CheckoutServiceTest {
+         Cart cart = new Cart();
+         cart.add(ProductTest.radio(), 2);
+         Order order = service().place(cart, inventory(5), "1 rue du Test", null, null, null);
+-        assertEquals(Money.of("76.90"), order.total());
++        assertEquals(Money.of("72.00"), order.total());
+     }
+ 
+     @Test

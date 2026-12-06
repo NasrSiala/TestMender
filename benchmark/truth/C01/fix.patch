@@ -1,0 +1,22 @@
+diff --git a/src/test/java/com/shopcart/model/CartTest.java b/src/test/java/com/shopcart/model/CartTest.java
+index 8ad80d5..2f10184 100644
+--- a/src/test/java/com/shopcart/model/CartTest.java
++++ b/src/test/java/com/shopcart/model/CartTest.java
+@@ -28,7 +28,7 @@ class CartTest {
+         Cart cart = new Cart();
+         cart.add(ProductTest.book(), 2);
+         cart.add(ProductTest.pen(), 1);
+-        assertEquals(3, cart.itemCount());
++        assertEquals(3, cart.unitCount());
+     }
+ 
+     @Test
+@@ -63,7 +63,7 @@ class CartTest {
+         Cart cart = new Cart();
+         cart.add(ProductTest.book(), 1);
+         cart.clear();
+-        assertEquals(0, cart.itemCount());
++        assertEquals(0, cart.unitCount());
+     }
+ 
+     @Test

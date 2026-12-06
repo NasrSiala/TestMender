@@ -1,0 +1,26 @@
+schema_version: 1
+id: C25
+label: OBSOLETE_TEST
+change_type: BUSINESS_RULE_CHANGE
+misleading_message: false
+rationale: Taux alimentaire relevé est OBSOLETE_TEST (BUSINESS_RULE_CHANGE). Le correctif
+  de référence rétablit le comportement voulu et les tests qui le protègent.
+fix_patch: fix.patch
+oracle_tests:
+- oracle/OracleC25Test.java
+sentinels:
+- id: S1
+  patch: sentinels/S1.patch
+  description: Mutant du comportement voulu.
+- id: S2
+  patch: sentinels/S2.patch
+  description: Mutant du comportement voulu.
+expected_failing_tests:
+- com.shopcart.checkout.CheckoutServiceTest#appliesDiscountBeforeTax
+- com.shopcart.checkout.CheckoutServiceTest#placesASmallOrder
+- com.shopcart.tax.TaxCalculatorTest#discountReducesTheTaxBase
+- com.shopcart.tax.TaxCalculatorTest#foodRateIsFiveAndAHalf
+difficulty: HARD
+authors:
+- A
+- B

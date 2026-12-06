@@ -1,0 +1,13 @@
+diff --git a/src/main/java/com/shopcart/shipping/ShippingCalculator.java b/src/main/java/com/shopcart/shipping/ShippingCalculator.java
+index d69a0e5..55f4042 100644
+--- a/src/main/java/com/shopcart/shipping/ShippingCalculator.java
++++ b/src/main/java/com/shopcart/shipping/ShippingCalculator.java
+@@ -12,7 +12,7 @@ public final class ShippingCalculator {
+         if (merchandise == null) {
+             throw new IllegalArgumentException("marchandise nulle");
+         }
+-        if (merchandise.compareTo(Money.of(THRESHOLD)) > 0) {
++        if (merchandise.compareTo(Money.of(THRESHOLD)) >= 0) {
+             return Money.zero();
+         }
+         return Money.of(FLAT_FEE);

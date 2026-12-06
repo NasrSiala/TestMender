@@ -1,0 +1,5 @@
+schema_version: 1
+id: C30
+title: Groupe d'offre décalé
+commit_message: Le groupe d'offre démarre un article trop tard
+after_patch: after.patch

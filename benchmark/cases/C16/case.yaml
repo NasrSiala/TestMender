@@ -1,0 +1,5 @@
+schema_version: 1
+id: C16
+title: Taxe calculée avant la remise
+commit_message: L'assiette de taxe ignore la remise
+after_patch: after.patch

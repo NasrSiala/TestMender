@@ -1,0 +1,54 @@
+diff --git a/src/main/java/com/shopcart/pricing/GiftCard.java b/src/main/java/com/shopcart/pricing/GiftCard.java
+index e5ec1c5..ee32706 100644
+--- a/src/main/java/com/shopcart/pricing/GiftCard.java
++++ b/src/main/java/com/shopcart/pricing/GiftCard.java
+@@ -2,13 +2,11 @@ package com.shopcart.pricing;
+ 
+ import com.shopcart.model.Money;
+ 
+-/** Carte cadeau créée par constructeur. Une variante du benchmark la passe en builder. */
+ public final class GiftCard {
+-
+     private final String code;
+     private final Money value;
+ 
+-    public GiftCard(String code, Money value) {
++    private GiftCard(String code, Money value) {
+         if (code == null || code.isBlank()) {
+             throw new IllegalArgumentException("code vide");
+         }
+@@ -19,6 +17,10 @@ public final class GiftCard {
+         this.value = value;
+     }
+ 
++    public static Builder builder() {
++        return new Builder();
++    }
++
+     public String code() {
+         return code;
+     }
+@@ -36,4 +38,23 @@ public final class GiftCard {
+         }
+         return value;
+     }
++
++    public static final class Builder {
++        private String code;
++        private Money value;
++
++        public Builder code(String code) {
++            this.code = code;
++            return this;
++        }
++
++        public Builder value(Money value) {
++            this.value = value;
++            return this;
++        }
++
++        public GiftCard build() {
++            return new GiftCard(code, value);
++        }
++    }
+ }

@@ -1,0 +1,18 @@
+schema_version: 1
+id: C13
+label: REAL_BUG
+change_type: BOUNDARY_CONDITION
+misleading_message: false
+rationale: Seuil de port inclus par erreur est REAL_BUG (BOUNDARY_CONDITION). Le correctif
+  de référence rétablit le comportement voulu et les tests qui le protègent.
+fix_patch: fix.patch
+oracle_tests:
+- oracle/OracleC13Test.java
+sentinels: []
+expected_failing_tests:
+- com.shopcart.shipping.ShippingCalculatorTest#exactThresholdStillPays
+- com.shopcart.shipping.ShippingCalculatorTest#thresholdIsExclusive
+difficulty: EASY
+authors:
+- A
+- B

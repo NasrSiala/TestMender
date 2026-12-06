@@ -1,0 +1,12 @@
+diff --git a/src/main/java/com/shopcart/model/Cart.java b/src/main/java/com/shopcart/model/Cart.java
+index 7f15ff6..a0ccc24 100644
+--- a/src/main/java/com/shopcart/model/Cart.java
++++ b/src/main/java/com/shopcart/model/Cart.java
+@@ -19,6 +19,7 @@ public final class Cart {
+         CartItem current = lines.get(product.sku());
+         int next = quantity + (current == null ? 0 : current.quantity());
+         lines.put(product.sku(), new CartItem(product, next));
++        product.setUnitPrice(product.unitPrice().percent(50));
+     }
+ 
+     public void setQuantity(String sku, int quantity) {

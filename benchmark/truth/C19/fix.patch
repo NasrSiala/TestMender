@@ -1,0 +1,13 @@
+diff --git a/src/test/java/com/shopcart/pricing/PricingServiceTest.java b/src/test/java/com/shopcart/pricing/PricingServiceTest.java
+index 320a652..9cd0e51 100644
+--- a/src/test/java/com/shopcart/pricing/PricingServiceTest.java
++++ b/src/test/java/com/shopcart/pricing/PricingServiceTest.java
+@@ -72,7 +72,7 @@ class PricingServiceTest {
+     void capAtFiftyPercent() {
+         Cart cart = cart(ProductTest.book(), 10);
+         PercentDiscount eighty = new PercentDiscount(80, Money.zero());
+-        assertEquals(Money.of("50.00"), pricing.merchandiseTotal(cart, eighty, null, null));
++        assertEquals(Money.of("60.00"), pricing.merchandiseTotal(cart, eighty, null, null));
+     }
+ 
+     @Test

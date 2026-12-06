@@ -1,0 +1,5 @@
+schema_version: 1
+id: C10
+title: Carte cadeau construite par builder
+commit_message: La carte cadeau s'instancie par un builder
+after_patch: after.patch

@@ -1,0 +1,5 @@
+schema_version: 1
+id: C04
+title: Carte cadeau dans le modèle
+commit_message: Déplace la carte cadeau vers le modèle
+after_patch: after.patch

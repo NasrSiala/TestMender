@@ -1,0 +1,13 @@
+diff --git a/src/main/java/com/shopcart/tax/TaxCalculator.java b/src/main/java/com/shopcart/tax/TaxCalculator.java
+index d7eeb8c..df7fc23 100644
+--- a/src/main/java/com/shopcart/tax/TaxCalculator.java
++++ b/src/main/java/com/shopcart/tax/TaxCalculator.java
+@@ -37,7 +37,7 @@ public final class TaxCalculator {
+         Money tax = Money.zero();
+         for (CartItem item : cart.items()) {
+             BigDecimal share = item.lineTotal().amount()
+-                    .multiply(discountedMerchandise.amount())
++                    .multiply(subtotal.amount())
+                     .divide(subtotal.amount(), 8, RoundingMode.HALF_EVEN);
+             tax = tax.plus(taxOn(Money.of(share.toPlainString()), item.product().category()));
+         }

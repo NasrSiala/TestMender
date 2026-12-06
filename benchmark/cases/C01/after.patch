@@ -1,0 +1,26 @@
+diff --git a/src/main/java/com/shopcart/checkout/CheckoutService.java b/src/main/java/com/shopcart/checkout/CheckoutService.java
+index b31dd3a..17d9d0b 100644
+--- a/src/main/java/com/shopcart/checkout/CheckoutService.java
++++ b/src/main/java/com/shopcart/checkout/CheckoutService.java
+@@ -36,7 +36,7 @@ public final class CheckoutService {
+             PercentDiscount percent,
+             BuyXGetY offer,
+             PromoCode promo) {
+-        if (cart == null || cart.itemCount() == 0) {
++        if (cart == null || cart.unitCount() == 0) {
+             throw new IllegalArgumentException("panier vide");
+         }
+         if (destination == null || destination.isBlank()) {
+diff --git a/src/main/java/com/shopcart/model/Cart.java b/src/main/java/com/shopcart/model/Cart.java
+index 7f15ff6..4e088c1 100644
+--- a/src/main/java/com/shopcart/model/Cart.java
++++ b/src/main/java/com/shopcart/model/Cart.java
+@@ -54,7 +54,7 @@ public final class Cart {
+     }
+ 
+     /** Somme des quantités. */
+-    public int itemCount() {
++    public int unitCount() {
+         int total = 0;
+         for (CartItem item : lines.values()) {
+             total += item.quantity();

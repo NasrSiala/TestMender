@@ -1,0 +1,26 @@
+diff --git a/src/main/java/com/shopcart/pricing/PricingService.java b/src/main/java/com/shopcart/pricing/PricingService.java
+index 32e3ff7..e827f14 100644
+--- a/src/main/java/com/shopcart/pricing/PricingService.java
++++ b/src/main/java/com/shopcart/pricing/PricingService.java
+@@ -19,7 +19,7 @@ public final class PricingService {
+         }
+         Money afterPercent = afterOffer;
+         if (percent != null) {
+-            afterPercent = afterOffer.plus(percent.discount(afterOffer));
++            afterPercent = afterOffer.minus(percent.discount(afterOffer));
+         }
+         Money afterPromo = afterPercent;
+         if (promo != null) {
+diff --git a/src/test/java/com/shopcart/pricing/PricingServiceTest.java b/src/test/java/com/shopcart/pricing/PricingServiceTest.java
+index b73685e..320a652 100644
+--- a/src/test/java/com/shopcart/pricing/PricingServiceTest.java
++++ b/src/test/java/com/shopcart/pricing/PricingServiceTest.java
+@@ -16,7 +16,7 @@ class PricingServiceTest {
+     void percentOffTen() {
+         Cart cart = cart(ProductTest.book(), 1);
+         PercentDiscount ten = new PercentDiscount(10, Money.zero());
+-        assertEquals(Money.of("11.00"), pricing.merchandiseTotal(cart, ten, null, null));
++        assertEquals(Money.of("9.00"), pricing.merchandiseTotal(cart, ten, null, null));
+     }
+ 
+     @Test

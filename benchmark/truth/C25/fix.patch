@@ -1,0 +1,45 @@
+diff --git a/src/test/java/com/shopcart/checkout/CheckoutServiceTest.java b/src/test/java/com/shopcart/checkout/CheckoutServiceTest.java
+index 69c8f17..dd7a097 100644
+--- a/src/test/java/com/shopcart/checkout/CheckoutServiceTest.java
++++ b/src/test/java/com/shopcart/checkout/CheckoutServiceTest.java
+@@ -20,7 +20,7 @@ class CheckoutServiceTest {
+     void placesASmallOrder() {
+         Order order = service().place(food(1), inventory(5), "1 rue du Test", null, null, null);
+         assertEquals(OrderStatus.PLACED, order.status());
+-        assertEquals(Money.of("15.45"), order.total());
++        assertEquals(Money.of("15.50"), order.total());
+     }
+ 
+     @Test
+@@ -48,7 +48,7 @@ class CheckoutServiceTest {
+     void appliesDiscountBeforeTax() {
+         PercentDiscount ten = new PercentDiscount(10, Money.zero());
+         Order order = service().place(food(1), inventory(5), "1 rue du Test", ten, null, null);
+-        assertEquals(Money.of("14.40"), order.total());
++        assertEquals(Money.of("14.44"), order.total());
+     }
+ 
+     @Test
+diff --git a/src/test/java/com/shopcart/tax/TaxCalculatorTest.java b/src/test/java/com/shopcart/tax/TaxCalculatorTest.java
+index b46dcff..4ba4679 100644
+--- a/src/test/java/com/shopcart/tax/TaxCalculatorTest.java
++++ b/src/test/java/com/shopcart/tax/TaxCalculatorTest.java
+@@ -15,8 +15,8 @@ class TaxCalculatorTest {
+ 
+     @Test
+     void foodRateIsFiveAndAHalf() {
+-        assertEquals(550, taxes.rateBasisPoints(Category.FOOD));
+-        assertEquals(Money.of("0.55"), taxes.taxOn(Money.of("10.00"), Category.FOOD));
++        assertEquals(600, taxes.rateBasisPoints(Category.FOOD));
++        assertEquals(Money.of("0.60"), taxes.taxOn(Money.of("10.00"), Category.FOOD));
+     }
+ 
+     @Test
+@@ -49,6 +49,6 @@ class TaxCalculatorTest {
+     void discountReducesTheTaxBase() {
+         Cart cart = new Cart();
+         cart.add(ProductTest.food(), 1);
+-        assertEquals(Money.of("0.50"), taxes.taxAfterDiscount(cart, Money.of("9.00")));
++        assertEquals(Money.of("0.54"), taxes.taxAfterDiscount(cart, Money.of("9.00")));
+     }
+ }

@@ -1,0 +1,17 @@
+schema_version: 1
+id: C21
+label: REAL_BUG
+change_type: SWALLOWED_EXCEPTION
+misleading_message: false
+rationale: Rupture de stock avalée est REAL_BUG (SWALLOWED_EXCEPTION). Le correctif
+  de référence rétablit le comportement voulu et les tests qui le protègent.
+fix_patch: fix.patch
+oracle_tests:
+- oracle/OracleC21Test.java
+sentinels: []
+expected_failing_tests:
+- com.shopcart.checkout.CheckoutServiceTest#insufficientStockPropagates
+difficulty: MEDIUM
+authors:
+- A
+- B

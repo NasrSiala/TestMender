@@ -1,0 +1,20 @@
+schema_version: 1
+id: C12
+label: REAL_BUG
+change_type: WRONG_OPERATOR
+misleading_message: true
+rationale: 'Signe de la remise en pourcentage est REAL_BUG (WRONG_OPERATOR). Le correctif
+  de référence rétablit le comportement voulu et les tests qui le protègent. B proposait
+  MIXED. Retenu REAL_BUG : le test percentOffTen attend encore 9,00.'
+fix_patch: fix.patch
+oracle_tests:
+- oracle/OracleC12Test.java
+sentinels: []
+expected_failing_tests:
+- com.shopcart.checkout.CheckoutServiceTest#appliesDiscountBeforeTax
+- com.shopcart.pricing.PricingServiceTest#capAtFiftyPercent
+- com.shopcart.pricing.PricingServiceTest#percentOffTen
+difficulty: MEDIUM
+authors:
+- A
+- B
