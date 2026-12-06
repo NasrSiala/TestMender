@@ -1,0 +1,53 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "variant": {
+      "enum": [
+        "zs",
+        "fs",
+        "cot"
+      ],
+      "title": "Variant",
+      "type": "string"
+    },
+    "version": {
+      "pattern": "^v\\d+$",
+      "title": "Version",
+      "type": "string"
+    },
+    "parent": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Parent"
+    },
+    "description": {
+      "title": "Description",
+      "type": "string"
+    },
+    "include_commit_message": {
+      "default": true,
+      "title": "Include Commit Message",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "variant",
+    "version",
+    "description"
+  ],
+  "title": "PromptTemplateMeta",
+  "type": "object"
+}

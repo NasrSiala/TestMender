@@ -1,0 +1,229 @@
+{
+  "$defs": {
+    "Rate": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "title": "Value",
+          "type": "number"
+        },
+        "ci_low": {
+          "title": "Ci Low",
+          "type": "number"
+        },
+        "ci_high": {
+          "title": "Ci High",
+          "type": "number"
+        },
+        "num": {
+          "title": "Num",
+          "type": "integer"
+        },
+        "den": {
+          "title": "Den",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "value",
+        "ci_low",
+        "ci_high",
+        "num",
+        "den"
+      ],
+      "title": "Rate",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "strategy": {
+      "enum": [
+        "LLM",
+        "BASELINE"
+      ],
+      "title": "Strategy",
+      "type": "string"
+    },
+    "model": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Model"
+    },
+    "variant": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Variant"
+    },
+    "include_commit_message": {
+      "title": "Include Commit Message",
+      "type": "boolean"
+    },
+    "rep": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Rep"
+    },
+    "n_attempts": {
+      "title": "N Attempts",
+      "type": "integer"
+    },
+    "counts": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Counts",
+      "type": "object"
+    },
+    "confusion": {
+      "additionalProperties": {
+        "additionalProperties": {
+          "type": "integer"
+        },
+        "type": "object"
+      },
+      "title": "Confusion",
+      "type": "object"
+    },
+    "accuracy": {
+      "$ref": "#/$defs/Rate"
+    },
+    "accuracy_answered": {
+      "$ref": "#/$defs/Rate"
+    },
+    "per_class": {
+      "additionalProperties": {
+        "additionalProperties": {
+          "type": "number"
+        },
+        "type": "object"
+      },
+      "title": "Per Class",
+      "type": "object"
+    },
+    "trc": {
+      "$ref": "#/$defs/Rate"
+    },
+    "plausible_rate": {
+      "$ref": "#/$defs/Rate"
+    },
+    "tfr_m": {
+      "$ref": "#/$defs/Rate"
+    },
+    "tfr_w": {
+      "$ref": "#/$defs/Rate"
+    },
+    "tfr_p": {
+      "$ref": "#/$defs/Rate"
+    },
+    "abstention_rate": {
+      "$ref": "#/$defs/Rate"
+    },
+    "invalid_output_rate": {
+      "$ref": "#/$defs/Rate"
+    },
+    "tokens": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Tokens",
+      "type": "object"
+    },
+    "latency_ms": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Latency Ms",
+      "type": "object"
+    },
+    "rep_agreement": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Rep Agreement"
+    },
+    "pit_delta_mean": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Pit Delta Mean"
+    },
+    "kappa": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Kappa"
+    }
+  },
+  "required": [
+    "run_id",
+    "strategy",
+    "model",
+    "variant",
+    "include_commit_message",
+    "rep",
+    "n_attempts",
+    "counts",
+    "confusion",
+    "accuracy",
+    "accuracy_answered",
+    "per_class",
+    "trc",
+    "plausible_rate",
+    "tfr_m",
+    "tfr_w",
+    "tfr_p",
+    "abstention_rate",
+    "invalid_output_rate",
+    "tokens",
+    "latency_ms"
+  ],
+  "title": "MetricSet",
+  "type": "object"
+}

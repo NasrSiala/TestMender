@@ -1,0 +1,52 @@
+{
+  "additionalProperties": false,
+  "description": "E-case — public, visible par le LLM.",
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "id": {
+      "pattern": "^C\\d{2}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "title": {
+      "maxLength": 80,
+      "title": "Title",
+      "type": "string"
+    },
+    "commit_message": {
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Commit Message",
+      "type": "string"
+    },
+    "after_patch": {
+      "default": "after.patch",
+      "title": "After Patch",
+      "type": "string"
+    },
+    "base_patch": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Base Patch"
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "commit_message"
+  ],
+  "title": "Case",
+  "type": "object"
+}

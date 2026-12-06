@@ -13,3 +13,4 @@ Demandes adressées à l’assistant, résumées :
 ## 2026-12-06 — T1.5
 
 - Demande : continuer le sujet 3 avec le catalogue des changements ShopCart et le guide de rédaction des cas.
+-T2.1 — Comprendre after_patch, tester les entrées valides et invalides de Case et Edit, puis vérifier les schémas générés.
