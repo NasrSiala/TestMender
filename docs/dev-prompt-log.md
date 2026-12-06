@@ -8,3 +8,4 @@ Demandes adressées à l’assistant, résumées :
 - Guider la création de CheckoutService et du test de création et de paiement d’une commande.
 - Diagnostiquer l’erreur Maven après le déplacement des remises vers le paquet pricing.
 - Expliquer comment mesurer la durée des tests hors ligne et consigner le résultat.
+- T1.3 — Diagnostic des quatre échecs pytest après le passage à iter_checks et correction de l’initialisation du statut global.
