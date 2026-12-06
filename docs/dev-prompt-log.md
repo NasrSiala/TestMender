@@ -14,3 +14,7 @@ Demandes adressées à l’assistant, résumées :
 
 - Demande : continuer le sujet 3 avec le catalogue des changements ShopCart et le guide de rédaction des cas.
 -T2.1 — Comprendre after_patch, tester les entrées valides et invalides de Case et Edit, puis vérifier les schémas générés.
+
+## 2026-12-06 — T2.2
+
+- Comprendre et tester la lecture des cas, la reconstruction Git before/after, les correctifs et les sentinelles au moyen de données fictives.

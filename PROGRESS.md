@@ -7,6 +7,7 @@ Suite de spécifications : v1.0.0 (2026-10-26) · Remise : début décembre 2026
 - **Tâches M1 encore à valider selon ce journal :** T1.1 et T1.3–T1.6.
 
 ## Fait
+- 2026-12-06 — T2.2 terminée. Lecture des cas publics et des corrigés, dépôts Git temporaires before/after, application des correctifs et sentinelles. 21 tests Python réussis, contrats d’import respectés, ShopCart validé hors ligne.
 - 2026-10-26 — Suite de spécifications v1.0.0 (8 documents, traçabilité, revue, AAR, CHANGELOG).
 - 2026-12-06 — T1.2 terminée. ShopCart validé sous Java 21 avec Maven hors ligne. Mesure SP-2 consignée.
 -2026-12-06 — T2.1 : modèles intégrés, 9 schémas JSON vérifiés
