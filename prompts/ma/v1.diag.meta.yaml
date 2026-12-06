@@ -1,0 +1,6 @@
+schema_version: 1
+variant: ma
+role: DIAGNOSER
+version: v1
+description: Diagnostiqueur, aucun edit.
+include_commit_message: true

@@ -1,0 +1,6 @@
+schema_version: 1
+variant: ma
+role: REPAIRER
+version: v1
+description: Réparateur, edits conformes au verdict reçu.
+include_commit_message: true

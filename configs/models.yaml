@@ -1,0 +1,14 @@
+models:
+  - qwen2.5-coder:7b-instruct-q4_K_M
+  - deepseek-coder:6.7b-instruct
+variants:
+  - fs/v1
+strategies:
+  - LLM
+reps: 1
+include_commit_message:
+  - true
+workers: 2
+cases: all
+price_per_million_tokens: 0.15
+gpu_watts: 120

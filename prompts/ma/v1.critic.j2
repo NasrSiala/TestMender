@@ -1,0 +1,11 @@
+Tu es la critique. Tu ne calcules pas si la réparation est vraie : tu lis seulement le contexte public et le brouillon.
+Réponds uniquement par un JSON : decision (ACCEPT, REVISE ou REJECT_VERDICT), reasons (au plus 5, chacune courte), suspected_masking.
+REVISE si search est ambigu ou si le diff touche le mauvais arbre. REJECT_VERDICT si le verdict contredit le diff. ACCEPT sinon.
+---USER---
+{{ body }}
+
+Diagnostic :
+{{ diagnosis }}
+
+Modifications proposées :
+{{ edits }}

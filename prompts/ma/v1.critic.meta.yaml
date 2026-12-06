@@ -1,0 +1,6 @@
+schema_version: 1
+variant: ma
+role: CRITIC
+version: v1
+description: Critique statique du brouillon, sans exécuter de test.
+include_commit_message: true
