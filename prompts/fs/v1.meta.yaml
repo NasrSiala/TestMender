@@ -1,0 +1,5 @@
+schema_version: 1
+variant: fs
+version: v1
+description: Appel unique avec deux exemples hors benchmark (carte de bibliothèque).
+include_commit_message: true
