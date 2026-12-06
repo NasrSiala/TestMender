@@ -1,7 +1,6 @@
-package tn.enis.shopcart.cart;
+package tn.enis.shopcart.pricing;
 import tn.enis.shopcart.model.CartItem;
 import tn.enis.shopcart.model.Money;
-import tn.enis.shopcart.pricing.DiscountRule;
 
 
 

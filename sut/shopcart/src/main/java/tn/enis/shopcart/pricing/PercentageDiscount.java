@@ -1,11 +1,10 @@
-package tn.enis.shopcart.cart;
+package tn.enis.shopcart.pricing;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 import tn.enis.shopcart.model.CartItem;
 import tn.enis.shopcart.model.Money;
-import tn.enis.shopcart.pricing.DiscountRule;
 
 public record PercentageDiscount(BigDecimal percentage) implements DiscountRule{
     public PercentageDiscount {

@@ -7,8 +7,6 @@ import java.math.BigDecimal;
 
 import org.junit.jupiter.api.Test;
 
-import tn.enis.shopcart.cart.BuyXGetYDiscount;
-import tn.enis.shopcart.cart.PercentageDiscount;
 import tn.enis.shopcart.model.Cart;
 import tn.enis.shopcart.model.CartItem;
 import tn.enis.shopcart.model.Category;

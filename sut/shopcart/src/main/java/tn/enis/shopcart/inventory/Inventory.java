@@ -14,7 +14,7 @@ public class Inventory {
         return available;
     }
 
-    public void reserve(int quantity) {
+    public StockReservation reserve(int quantity) {
         if (quantity <= 0) {
             throw new IllegalArgumentException("La quantité à réserver doit être positive.");
         }
@@ -22,5 +22,6 @@ public class Inventory {
             throw new IllegalStateException("Stock insuffisant.");
         }
         available -= quantity;
+        return new StockReservation(quantity);
     }
 }

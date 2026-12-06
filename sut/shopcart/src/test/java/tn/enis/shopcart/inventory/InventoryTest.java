@@ -11,7 +11,8 @@ public class InventoryTest {
     @Test 
     void reservationReducesAvailableQuantity() {
         Inventory inventory = new Inventory(10);
-        inventory.reserve(3);
+        StockReservation reservation = inventory.reserve(3);
+        assertEquals(3, reservation.quantity());
         assertEquals(7, inventory.availableQuantity());
     }
     @Test 

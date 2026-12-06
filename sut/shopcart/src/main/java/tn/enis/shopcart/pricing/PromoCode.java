@@ -2,7 +2,6 @@ package tn.enis.shopcart.pricing;
 
 import java.math.BigDecimal;
 
-import tn.enis.shopcart.cart.PercentageDiscount;
 import tn.enis.shopcart.model.Money;
 
 public record PromoCode(String code, PercentageDiscount discount) {

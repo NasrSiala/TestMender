@@ -1,4 +1,4 @@
-package tn.enis.shopcart.cart;
+package tn.enis.shopcart.pricing;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -15,6 +15,7 @@ import tn.enis.shopcart.model.Category;
 import tn.enis.shopcart.model.Money;
 import tn.enis.shopcart.model.Product;
 import tn.enis.shopcart.pricing.DiscountRule;
+import tn.enis.shopcart.pricing.PercentageDiscount;
 
 public class PercentageDiscountTest {
     @ParameterizedTest 
