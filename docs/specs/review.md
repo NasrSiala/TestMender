@@ -1,6 +1,6 @@
 # Revue de la suite — TestMender
 
-Version de la suite : v1.0.0 · Revue du 2026-10-26
+Version de la suite : v1.1.0 · Revue du 2026-11-11 (synchronisation F-18)
 
 ## Préparation à l'implémentation
 
@@ -10,7 +10,8 @@ Version de la suite : v1.0.0 · Revue du 2026-10-26
 - ✅ Périmètre du PRD confirmé par l'utilisateur (D-01).
 - ✅ Matrice complète pour tous les récits P0/P1 (statut `ready`) ; chaque NFR a sa preuve (System Design §1) et sa tâche de test.
 - ✅ `aar.md` créé ; règle d'AAR présente dans `AGENTS.md`.
-- ✅ Tous les documents sont en suite v1.0.0.
+- ✅ Tous les documents sont en suite v1.1.0.
+- ✅ F-18 (multi-agents, P2) intégrée dans les 8 documents ; aucune question ouverte ne la bloque. Elle ne change ni M1 ni M2.
 - ⚠️ Code du schéma (`schema/models.py`) **non exécuté** : son exécution est prévue en T2.1.
 - ❌ **Q-03** (validation du SUT par l'enseignant) bloque la porte M2 (T2.8). M1 n'en dépend pas.
 
@@ -29,6 +30,13 @@ Version de la suite : v1.0.0 · Revue du 2026-10-26
 | I-07 | majeur | PRD AC-04.3, AC-06.1 | Avec « REAL_BUG → `src/main` seulement », les cas MIXED étaient irréparables et le masquage était mal défini | AC réécrits avant la v1.0.0 ; table de décision du Schéma §8 | fixed |
 | I-08 | mineur | System Design | Les identifiants d'état `E-0x` entraient en collision avec le préfixe d'entité `E-` | Renommés `ST-xx` | fixed |
 | I-09 | mineur | PRD G-5 | « < 10 min » n'était pas atteignable (System Design : ≈ 11 min avec 4 workers) | G-5 aligné sur NFR-02 (rapport < 1 min, rejeu ≤ 15 min) avant la v1.0.0 | fixed |
+| I-10 | mineur | TRD §10 | Renvoi à `LlmClient` (IF-05) alors que l'interface est IF-06 | Corrigé en IF-06 | fixed |
+| I-11 | mineur | TRD §19, Architecture ADR-02, ADR-06 | Renvois au System Design « §5 » au lieu de §3 (débits) et §4 (capacité, volumes) | Renvois corrigés | fixed |
+| I-12 | majeur | PRD AC-17.2, System Design DF-06 | Un budget de 6 appels ne permettait pas 2 révisions critiquées (diagnostic + 3 × (réparateur + critique) = 7 appels) | Budget porté à 7 appels dans PRD, TRD, Architecture, Schéma et `models.py` avant publication de la v1.1.0 | fixed |
+| I-13 | mineur | TRD NFR-01, PRD §9 | La cible « p95 ≤ 180 s par tentative » ne peut pas couvrir `MULTI_AGENT` (≈ 3 appels de plus) | NFR-01 limitée à LLM et BASELINE ; NFR-11 ajoutée (p95 ≤ 360 s) | fixed |
+| I-14 | mineur | System Design §4, Schéma `RunConfig` | Le produit cartésien `variants × include_commit_message` donnerait 6 bras, alors que `full` en décrit 4 | L'ablation du message ne s'applique qu'aux variantes `fs/*` | open |
+| I-15 | mineur | TRD §8 | La clé de tentative omet le drapeau du message de commit, donc deux bras `fs/v1` s'écrasent | La clé inclut `0` ou `1` pour ce drapeau | open |
+| I-16 | mineur | Architecture ADR-10 | Le pool demandé est un pool de processus ; Maven est déjà un processus | Validations Maven dans un pool de fils, un processus Maven par validation | open |
 
 ## Questions
 
@@ -53,3 +61,5 @@ Version de la suite : v1.0.0 · Revue du 2026-10-26
 | D-02 | Q-07 | Pipeline en Python 3.10 | Utilisateur | 2026-10-26 | TRD, Architecture (ADR-01) |
 | D-03 | Q-02 (partiel) | Remise début décembre 2026 | Utilisateur | 2026-10-26 | PRD §11, Plan §6 |
 | D-04 | Q-04 | GPU NVIDIA ≥ 8 Go → qwen2.5-coder:7b-instruct-q4_K_M | Utilisateur | 2026-10-26 | TRD, Architecture (ADR-02), System Design |
+| D-05 | — (demande de changement) | Ajouter une stratégie de réparation multi-agents (diagnostiqueur, réparateur, critique) comme F-18, priorité P2 | Utilisateur | 2026-11-11 | PRD, TRD, Architecture (ADR-13), Schéma, System Design, App Flow, Design Brief, Plan v1.1.0 |
+| D-06 | A-01.2 | F-18 reste dans le code : les tâches M4 sont implémentées. Le chronométrage live NFR-11 n'est pas mesuré | Implémentation | 2026-12-06 | AAR-04, PROGRESS.md |
