@@ -1,0 +1,18 @@
+models:
+  - qwen2.5-coder:7b-instruct-q4_K_M
+variants:
+  - fs/v1
+strategies:
+  - MULTI_AGENT
+reps: 3
+include_commit_message:
+  - true
+workers: 4
+cases: all
+multi_agent:
+  variant: ma/v1
+  max_revisions: 2
+  max_diagnoser_reruns: 1
+  max_agent_calls: 7
+price_per_million_tokens: 0.15
+gpu_watts: 120

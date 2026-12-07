@@ -1,0 +1,5 @@
+schema_version: 1
+variant: cot
+version: v1
+description: Raisonnement explicite dans rationale avant les edits.
+include_commit_message: true

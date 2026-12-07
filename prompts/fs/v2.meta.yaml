@@ -1,0 +1,6 @@
+schema_version: 1
+variant: fs
+version: v2
+parent: v1
+description: Demande de citer l'assertion en échec avant les modifications.
+include_commit_message: true
