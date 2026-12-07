@@ -1,0 +1,13 @@
+diff --git a/src/main/java/tn/enis/shopcart/shipping/ShippingCalculator.java b/src/main/java/tn/enis/shopcart/shipping/ShippingCalculator.java
+index 4c73806..d87ded9 100644
+--- a/src/main/java/tn/enis/shopcart/shipping/ShippingCalculator.java
++++ b/src/main/java/tn/enis/shopcart/shipping/ShippingCalculator.java
+@@ -3,7 +3,7 @@ package tn.enis.shopcart.shipping;
+ import java.math.BigDecimal;
+ 
+ public class ShippingCalculator {
+-    private static final BigDecimal FREE_SHIPPING_THRESHOLD = new BigDecimal("50.00");
++    private static final BigDecimal FREE_SHIPPING_THRESHOLD = new BigDecimal("60.00");
+     private static final BigDecimal SHIPPING_COST = new BigDecimal("5.00");
+     public BigDecimal calculate(BigDecimal subtotal){
+         if (subtotal==null || subtotal.compareTo(BigDecimal.ZERO)<0){

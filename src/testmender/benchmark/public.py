@@ -27,7 +27,7 @@ def _read_case_file(case_dir: Path, filename: str) -> str:
     path = (case_dir / filename).resolve()
     if not path.is_relative_to(case_dir):
         raise ManifestInvalid("Le fichier doit se trouver dans le dossier du cas.")
-    return path.read_text(encoding="utf-8")
+    return path.read_bytes().decode("utf-8")
 
 
 def load_public(case_id: str) -> PublicCase:
