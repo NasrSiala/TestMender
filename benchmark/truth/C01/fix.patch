@@ -1,0 +1,17 @@
+diff --git a/src/test/java/tn/enis/shopcart/shipping/ShippingCalculatorTest.java b/src/test/java/tn/enis/shopcart/shipping/ShippingCalculatorTest.java
+index 8350074..826eee4 100644
+--- a/src/test/java/tn/enis/shopcart/shipping/ShippingCalculatorTest.java
++++ b/src/test/java/tn/enis/shopcart/shipping/ShippingCalculatorTest.java
+@@ -14,9 +14,9 @@ import org.junit.jupiter.params.provider.CsvSource;
+ public class ShippingCalculatorTest {
+    @ParameterizedTest
+     @CsvSource({
+-        "49.99, 5.00",
+-        "50.00, 0.00",
+-        "50.01, 0.00"
++        "59.99, 5.00",
++        "60.00, 0.00",
++        "60.01, 0.00"
+     })
+     void calculatesShippingFeeAtThreshold(BigDecimal subtotal, BigDecimal expectedFee) {
+         ShippingCalculator calculator = new ShippingCalculator();

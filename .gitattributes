@@ -1,2 +1,3 @@
 sut/shopcart/mvnw text eol=lf
 sut/shopcart/mvnwDebug text eol=lf
+benchmark/**/*.patch -text

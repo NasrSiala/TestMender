@@ -41,17 +41,7 @@ def materialize(case_id: str, stage: str, dest: Path) -> Workspace:
     dest.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=dest.parent) as temp:
         repo = Path(temp) / "repo"
-        shutil.copytree(source, repo, ignore=shutil.ignore_patterns(".git", "target"))
-
-        _git(repo, "init", "--quiet")
-        _git(repo, "config", "user.name", "TestMender")
-        _git(repo, "config", "user.email", "testmender@localhost")
-        _git(repo, "config", "core.autocrlf", "false")
-        _git(repo, "config", "commit.gpgSign", "false")
-
-        _git(repo, "add", ".")
-        _git(repo, "commit", "-m", "before")
-        _git(repo, "tag", "before")
+        create_base_repository(source, repo)
 
         patch_file = Path(temp) / "after.patch"
         patch_file.write_bytes(case.after_patch.encode("utf-8"))
@@ -67,3 +57,16 @@ def materialize(case_id: str, stage: str, dest: Path) -> Workspace:
         repo.rename(dest)
 
     return Workspace(path=dest, stage=stage)
+
+
+def create_base_repository(source: Path, repo: Path) -> None:
+    shutil.copytree(source, repo, ignore=shutil.ignore_patterns(".git", "target"))
+
+    _git(repo, "init", "--quiet")
+    _git(repo, "config", "user.name", "TestMender")
+    _git(repo, "config", "user.email", "testmender@localhost")
+    _git(repo, "config", "core.autocrlf", "false")
+    _git(repo, "config", "commit.gpgSign", "false")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-m", "before")
+    _git(repo, "tag", "before")

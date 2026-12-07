@@ -1,0 +1,6 @@
+schema_version: 1
+id: C01
+title: C01
+commit_message: Ajuster le seuil de livraison gratuite
+after_patch: after.patch
+base_patch: null

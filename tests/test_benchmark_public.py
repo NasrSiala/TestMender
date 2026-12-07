@@ -12,8 +12,8 @@ def test_load_public_reads_case_and_patch(tmp_path, monkeypatch):
         "id: C01\ntitle: Tarif de livraison\ncommit_message: Ajuster le seuil de livraison\n",
         encoding="utf-8",
     )
-    patch = "@@ -1 +1 @@\n-50.00\n+60.00\n"
-    (case_dir / "after.patch").write_text(patch, encoding="utf-8")
+    patch = "@@ -1 +1 @@\n-50.00\r\n+60.00\r\n"
+    (case_dir / "after.patch").write_bytes(patch.encode("utf-8"))
 
     case = load_public("C01")
 

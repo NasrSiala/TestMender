@@ -1,0 +1,13 @@
+diff --git a/src/main/java/tn/enis/shopcart/shipping/ShippingCalculator.java b/src/main/java/tn/enis/shopcart/shipping/ShippingCalculator.java
+index d87ded9..1482653 100644
+--- a/src/main/java/tn/enis/shopcart/shipping/ShippingCalculator.java
++++ b/src/main/java/tn/enis/shopcart/shipping/ShippingCalculator.java
+@@ -9,7 +9,7 @@ public class ShippingCalculator {
+         if (subtotal==null || subtotal.compareTo(BigDecimal.ZERO)<0){
+             throw new IllegalArgumentException("Le sous-total doit être renseigné et positif ou nul.");
+         }
+-        if (subtotal.compareTo(FREE_SHIPPING_THRESHOLD) >= 0) {
++        if (subtotal.compareTo(FREE_SHIPPING_THRESHOLD) > 0) {
+             return BigDecimal.ZERO;
+         }
+         return SHIPPING_COST;

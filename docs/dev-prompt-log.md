@@ -18,3 +18,13 @@ Demandes adressées à l’assistant, résumées :
 ## 2026-12-06 — T2.2
 
 - Comprendre et tester la lecture des cas, la reconstruction Git before/after, les correctifs et les sentinelles au moyen de données fictives.
+
+- 2026-12-07 — T2.3 : corriger la commande fix et la conservation des fins de ligne du patch public, tester et capturer le corrigé de C01.
+
+- 2026-12-07 — T2.3 : vérifier le périmètre de capture des sentinelles, capturer S1 et confirmer sa détection avant de restaurer C01.
+
+- 2026-12-07 — T2.3 : résoudre une erreur de répertoire lors de la capture S2, vérifier sa détection et restaurer C01.
+
+- 2026-12-07 — T2.3 : afficher le résumé des fichiers et des lignes à chaque capture et le vérifier sur un cas fictif et le patch public de C01.
+
+- 2026-12-07 — T2.3 : implémenter la confirmation avant remplacement de after et vérifier le refus et l’accord sur un cas temporaire.

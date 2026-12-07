@@ -3,9 +3,13 @@ from typing import Annotated
 
 import typer
 
+from testmender.benchmark.authoring import capture_after, capture_private, capture_summary, new_case
+from testmender.benchmark.public import CaseNotFound, ManifestInvalid
 from testmender.doctor import iter_checks, prefetch_maven
 
 app = typer.Typer()
+case_app = typer.Typer(help="Créer et préparer les cas du benchmark.")
+app.add_typer(case_app, name="case")
 
 
 class Mode(str, Enum):
@@ -42,3 +46,47 @@ def doctor(
         raise typer.Exit(code=3)
 
     typer.echo(f"Environnement prêt (mode {mode.value})")
+
+
+@case_app.command("new")
+def case_new(case_id: str) -> None:
+    """Crée une copie de ShopCart pour préparer un cas."""
+    try:
+        workspace = new_case(case_id)
+    except (ValueError, FileExistsError) as error:
+        typer.echo(str(error), err=True)
+        raise typer.Exit(code=1) from error
+
+    typer.echo(str(workspace))
+
+
+@case_app.command("capture")
+def case_capture(
+    case_id: str,
+    stage: Annotated[str, typer.Option(help="Étape à capturer.")],
+) -> None:
+    """Enregistre les modifications du cas dans un patch."""
+    try:
+        if stage == "after":
+            message = typer.prompt("Message de commit")
+            try:
+                patch_path = capture_after(case_id, message)
+            except FileExistsError:
+                if not typer.confirm("Remplacer la capture after ?", default=False):
+                    raise typer.Exit(code=1) from None
+                patch_path = capture_after(case_id, message, overwrite=True)
+        elif stage == "fix" or stage.startswith("sentinel:"):
+            try:
+                patch_path = capture_private(case_id, stage)
+            except FileExistsError:
+                if not typer.confirm(f"Remplacer la capture {stage} ?", default=False):
+                    raise typer.Exit(code=1) from None
+                patch_path = capture_private(case_id, stage, overwrite=True)
+        else:
+            raise ValueError("Étape attendue : after, fix ou sentinel:S1.")
+    except (ValueError, FileNotFoundError, FileExistsError, CaseNotFound, ManifestInvalid) as error:
+        typer.echo(str(error), err=True)
+        raise typer.Exit(code=1) from error
+
+    typer.echo(f"Patch enregistré dans {patch_path}")
+    typer.echo(capture_summary(patch_path))
