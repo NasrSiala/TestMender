@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>TestMender — {{ run.run_id }}</title>
+  <style>
+    :root {
+      --bg: #ffffff; --bg-subtle: #f6f8fa; --fg: #1f2328; --fg-muted: #59636e;
+      --border: #d1d9e0; --accent: #0969da; --ok: #1a7f37; --danger: #d1242f;
+      --warn: #9a6700; --info: #8250df; --neutral: #59636e;
+      --diff-add-bg: #dafbe1; --diff-del-bg: #ffebe9;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0d1117; --bg-subtle: #161b22; --fg: #e6edf3; --fg-muted: #c5cdd6;
+        --border: #3d444d; --accent: #4493f8; --ok: #3fb950; --danger: #f85149;
+        --warn: #d29922; --info: #a371f7; --neutral: #c5cdd6;
+        --diff-add-bg: #033a16; --diff-del-bg: #4b1113;
+      }
+    }
+    :root[data-theme="dark"] {
+      --bg: #0d1117; --bg-subtle: #161b22; --fg: #e6edf3; --fg-muted: #c5cdd6;
+      --border: #3d444d; --accent: #4493f8; --ok: #3fb950; --danger: #f85149;
+      --warn: #d29922; --info: #a371f7; --neutral: #c5cdd6;
+      --diff-add-bg: #033a16; --diff-del-bg: #4b1113;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font: 400 16px/1.5 system-ui, "Segoe UI", sans-serif; }
+    a { color: var(--accent); }
+    a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .skip { position: absolute; left: -999px; }
+    .skip:focus { left: 8px; top: 8px; background: var(--bg); padding: 8px; }
+    .nav { position: fixed; top: 0; left: 0; width: 220px; height: 100%; padding: 24px 16px; background: var(--bg-subtle); border-right: 1px solid var(--border); }
+    .nav a { display: block; margin: 8px 0; text-decoration: none; }
+    main { margin-left: 220px; max-width: 1100px; padding: 32px; }
+    h1 { font-size: 28px; font-weight: 600; }
+    h2 { font-size: 22px; font-weight: 600; margin-top: 48px; }
+    .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .card { border: 1px solid var(--border); border-radius: 6px; padding: 16px; background: var(--bg); }
+    .figure { font-size: 36px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border-bottom: 1px solid var(--border); text-align: left; padding: 8px; vertical-align: top; }
+    th { position: sticky; top: 0; background: var(--bg-subtle); }
+    code, pre { font: 13px/1.4 ui-monospace, Consolas, monospace; }
+    pre { white-space: pre-wrap; background: var(--bg-subtle); padding: 12px; border-radius: 6px; }
+    .add { background: var(--diff-add-bg); }
+    .del { background: var(--diff-del-bg); }
+    .ok { color: var(--ok); } .danger { color: var(--danger); } .warn { color: var(--warn); }
+    .info { color: var(--info); } .neutral { color: var(--neutral); }
+    button { background: var(--bg); color: var(--fg); border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; }
+    @media (max-width: 1024px) { .tiles { grid-template-columns: 1fr 1fr; } .nav { position: static; width: auto; height: auto; } main { margin-left: 0; } }
+    @media print { .nav, .noprint { display: none; } main { margin: 0; } a { text-decoration: underline; } }
+  </style>
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<nav class="nav" aria-label="Sommaire">
+  <strong>TestMender</strong>
+  <a href="#synthese">Synthèse</a>
+  <a href="#comparaisons">Comparaisons</a>
+  <a href="#fausses-reparations">Fausses réparations</a>
+  <a href="#detail">Détail par cas</a>
+  <a href="#journal">Journal</a>
+  <a href="#methodologie">Méthodologie</a>
+  <button class="noprint" type="button" id="theme">Thème</button>
+</nav>
+<main id="contenu">
+  <h1>Exécution {{ run.run_id }}</h1>
+  <p class="neutral">Mode {{ run.mode }} · {{ run.status.value }} · commit {{ run.pipeline_commit[:12] }}</p>
+  <p class="neutral">En live, les résultats peuvent varier ; seul le rejeu est déterministe.</p>
+
+  <h2 id="synthese">Synthèse</h2>
+  {% if not metrics %}
+  <p>Aucune exécution dans results/runs. → <code>tmender run --config configs/smoke.yaml</code></p>
+  {% else %}
+  <div class="tiles">
+    {% for tile in tiles %}
+    <article class="card">
+      <div>{{ tile.label }}</div>
+      <div class="figure">{{ tile.value }}</div>
+      <div class="neutral">{{ tile.detail }}</div>
+    </article>
+    {% endfor %}
+  </div>
+  <h3>Matrice de confusion</h3>
+  {{ confusion | safe }}
+  {% endif %}
+
+  <h2 id="comparaisons">Comparaisons</h2>
+  {% if single_config %}
+  <p>Une seule configuration dans cette exécution : utilisez <code>--compare</code> ou la config <code>full</code>.</p>
+  {% endif %}
+  {% if agent_without_single %}
+  <p>Aucune tentative à appel unique avec le même modèle : ajoutez <code>--compare &lt;run full&gt;</code> pour comparer à l'appel unique.</p>
+  {% endif %}
+  <div id="C-bar-chart-ci">{{ chart | safe }}</div>
+  <h3>Coûts</h3>
+  <p>{{ cost_text }}</p>
+  <table>
+    <thead><tr><th>Configuration</th><th>TRC</th><th>TFR-M</th><th>TFR-W</th><th>Tokens</th><th>Latence moyenne</th></tr></thead>
+    <tbody>
+    {% for row in metric_rows %}
+    <tr>
+      <td>{{ row.name }}</td><td>{{ row.trc }}</td><td>{{ row.tfrm }}</td><td>{{ row.tfrw }}</td>
+      <td>{{ row.tokens }}</td><td>{{ row.latency }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if critic_block %}
+  <h3>Appel unique vs multi-agents</h3>
+  {{ critic_block | safe }}
+  {% endif %}
+
+  <h2 id="fausses-reparations">Fausses réparations</h2>
+  {% if not false_repairs %}
+  <p>Aucune fausse réparation détectée dans cette exécution.</p>
+  {% else %}
+  <ul>
+  {% for item in false_repairs %}
+    <li><a href="#cas-{{ item.anchor }}">{{ item.case_id }}</a> — {{ item.outcome }}</li>
+  {% endfor %}
+  </ul>
+  {% endif %}
+
+  <h2 id="detail">Détail par cas</h2>
+  {% for attempt in attempts %}
+  <article class="card" id="cas-{{ attempt.anchor }}">
+    <h3><a href="#synthese">↑ Sommaire</a> {{ attempt.case_id }} · {{ attempt.outcome }}</h3>
+    <p>Étiquette attendue <strong>{{ attempt.label }}</strong> · verdict {{ attempt.verdict }} · confiance {{ attempt.confidence }}</p>
+    {% if attempt.critic_rejected %}
+    <p><strong>⊗ Rejeté par la critique</strong> — si soumis : {{ attempt.if_submitted }}</p>
+    {% endif %}
+    {% if attempt.truncated %}<p>contexte tronqué</p>{% endif %}
+    {% if attempt.failed_box %}
+    <pre>{{ attempt.failed_box }}</pre>
+    {% endif %}
+    <p>{{ attempt.rationale }}</p>
+    {% if attempt.timeline %}
+    <div id="C-agent-timeline">{{ attempt.timeline | safe }}</div>
+    <div id="C-draft-compare">{{ attempt.drafts | safe }}</div>
+    {% endif %}
+    <pre>{{ attempt.edits }}</pre>
+  </article>
+  {% endfor %}
+
+  <h2 id="journal">Journal</h2>
+  <p>{{ calls }} appels journalisés (relances et cache compris).</p>
+
+  <h2 id="methodologie">Méthodologie</h2>
+  <p><strong>Réparation correcte</strong> : la suite passe, les tests oracle cachés passent et, pour un test obsolète, le test réparé tue les mutants sentinelles.</p>
+  <p><strong>Fausse réparation masquante</strong> : la suite devient verte en modifiant un test alors que le bug est toujours là.</p>
+  <p><strong>Fausse réparation affaiblissante</strong> : le test réparé ne détecte plus un défaut qu'il devrait détecter.</p>
+  <p>TRC = réparations correctes / tentatives. TFR-M = masquantes / cas réel ou mixte. TFR-W = affaiblissantes / tests obsolètes. TFR-P = fausses réparations / réparations plausibles. Chaque taux est un intervalle de Wilson à 95 %.</p>
+  <p>Le code généré est exécuté localement, dans une copie jetable. Une suite verte n'est pas une preuve. Les étiquettes viennent d'une double annotation : elles portent le biais de leurs auteurs.</p>
+  <p>Équivalent cloud indicatif : {{ price }} € / million de tokens, GPU {{ watts }} W. Ce n'est pas une facture.</p>
+</main>
+<script>
+  document.getElementById("theme").addEventListener("click", function () {
+    var root = document.documentElement;
+    var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+  });
+</script>
+</body>
+</html>

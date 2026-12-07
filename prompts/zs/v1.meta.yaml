@@ -1,0 +1,5 @@
+schema_version: 1
+variant: zs
+version: v1
+description: Appel unique sans exemple.
+include_commit_message: true
