@@ -1,0 +1,13 @@
+diff --git a/src/main/java/com/shopcart/checkout/Receipt.java b/src/main/java/com/shopcart/checkout/Receipt.java
+index 2266ae9..62b0e73 100644
+--- a/src/main/java/com/shopcart/checkout/Receipt.java
++++ b/src/main/java/com/shopcart/checkout/Receipt.java
+@@ -8,7 +8,7 @@ public final class Receipt {
+ 
+     public String render(Order order, Cart cart, Money tax, Money shipping) {
+         StringBuilder text = new StringBuilder();
+-        text.append("RECU ").append(order.id()).append('\n');
++        text.append("TICKET ").append(order.id()).append('\n');
+         for (CartItem item : cart.items()) {
+             text.append(item.product().sku())
+                     .append(" x")

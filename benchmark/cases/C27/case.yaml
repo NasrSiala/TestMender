@@ -1,0 +1,5 @@
+schema_version: 1
+id: C27
+title: Articles offerts et test déjà aligné
+commit_message: Le pas de l'offre et une attente déjà changée
+after_patch: after.patch

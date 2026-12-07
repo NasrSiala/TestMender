@@ -1,0 +1,5 @@
+schema_version: 1
+id: C15
+title: Pourcentage gonflé d'un centime
+commit_message: Le pourcentage ajoute un centime de trop
+after_patch: after.patch

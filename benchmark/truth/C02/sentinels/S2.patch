@@ -1,0 +1,13 @@
+diff --git a/src/main/java/com/shopcart/inventory/Inventory.java b/src/main/java/com/shopcart/inventory/Inventory.java
+index b3502e2..97e42c4 100644
+--- a/src/main/java/com/shopcart/inventory/Inventory.java
++++ b/src/main/java/com/shopcart/inventory/Inventory.java
+@@ -37,7 +37,7 @@ public final class Inventory {
+         if (stock < quantity) {
+             throw new InsufficientStockException(sku, quantity, stock);
+         }
+-        onHand.put(sku, stock - quantity);
++        onHand.put(sku, stock - 1);
+         reserved.put(sku, reserved(sku) + quantity);
+         return new StockReservation(sku, quantity);
+     }

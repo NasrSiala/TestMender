@@ -1,0 +1,5 @@
+schema_version: 1
+id: C09
+title: Commande retournée
+commit_message: Une commande payée peut passer à l'état retourné
+after_patch: after.patch

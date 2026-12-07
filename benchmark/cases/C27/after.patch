@@ -1,0 +1,26 @@
+diff --git a/src/main/java/com/shopcart/pricing/BuyXGetY.java b/src/main/java/com/shopcart/pricing/BuyXGetY.java
+index 2ae3f0b..e871c51 100644
+--- a/src/main/java/com/shopcart/pricing/BuyXGetY.java
++++ b/src/main/java/com/shopcart/pricing/BuyXGetY.java
+@@ -25,7 +25,7 @@ public final class BuyXGetY implements DiscountRule {
+ 
+     public int freeUnits(int quantity) {
+         int group = buy + free;
+-        return (quantity / group) * free;
++        return (quantity / buy) * free;
+     }
+ 
+     @Override
+diff --git a/src/test/java/com/shopcart/pricing/PricingServiceTest.java b/src/test/java/com/shopcart/pricing/PricingServiceTest.java
+index 320a652..71ddf18 100644
+--- a/src/test/java/com/shopcart/pricing/PricingServiceTest.java
++++ b/src/test/java/com/shopcart/pricing/PricingServiceTest.java
+@@ -38,7 +38,7 @@ class PricingServiceTest {
+     void buyTwoGetOneOnFourItems() {
+         Cart cart = cart(ProductTest.book(), 4);
+         BuyXGetY offer = new BuyXGetY("BOOK", 2, 1);
+-        assertEquals(1, offer.freeUnits(4));
++        assertEquals(2, offer.freeUnits(4));
+         assertEquals(Money.of("30.00"), pricing.merchandiseTotal(cart, null, offer, null));
+     }
+ 

@@ -1,0 +1,13 @@
+diff --git a/src/main/java/com/shopcart/checkout/OrderStatus.java b/src/main/java/com/shopcart/checkout/OrderStatus.java
+index e089df1..544c306 100644
+--- a/src/main/java/com/shopcart/checkout/OrderStatus.java
++++ b/src/main/java/com/shopcart/checkout/OrderStatus.java
+@@ -7,7 +7,7 @@ public enum OrderStatus {
+     CANCELLED;
+ 
+     public String code() {
+-        return name();
++        return name().toLowerCase();
+     }
+ 
+     public boolean canTransitionTo(OrderStatus next) {

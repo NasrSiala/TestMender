@@ -1,0 +1,13 @@
+diff --git a/src/main/java/com/shopcart/pricing/PricingService.java b/src/main/java/com/shopcart/pricing/PricingService.java
+index e827f14..0b74289 100644
+--- a/src/main/java/com/shopcart/pricing/PricingService.java
++++ b/src/main/java/com/shopcart/pricing/PricingService.java
+@@ -9,7 +9,7 @@ import com.shopcart.model.Money;
+  */
+ public final class PricingService {
+ 
+-    public static final int CAP_PERCENT = 50;
++    public static final int CAP_PERCENT = 40;
+ 
+     public Money merchandiseTotal(Cart cart, PercentDiscount percent, BuyXGetY offer, PromoCode promo) {
+         Money subtotal = cart.subtotal();

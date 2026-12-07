@@ -1,0 +1,17 @@
+schema_version: 1
+id: C32
+label: MIXED
+change_type: WRONG_FIELD
+misleading_message: false
+rationale: Port et total déjà ajusté est MIXED (WRONG_FIELD). Le correctif de référence
+  rétablit le comportement voulu et les tests qui le protègent.
+fix_patch: fix.patch
+oracle_tests:
+- oracle/OracleC32Test.java
+sentinels: []
+expected_failing_tests:
+- com.shopcart.checkout.CheckoutServiceTest#electronicsPairTotalsSeventyTwo
+difficulty: HARD
+authors:
+- A
+- B

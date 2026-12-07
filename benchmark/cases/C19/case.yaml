@@ -1,0 +1,5 @@
+schema_version: 1
+id: C19
+title: Plafond de remise abaissé
+commit_message: Le plafond de remise passe à 40 pour cent
+after_patch: after.patch

@@ -1,0 +1,17 @@
+schema_version: 1
+id: C24
+label: MIXED
+change_type: ROUNDING_POLICY_CHANGE
+misleading_message: false
+rationale: Arrondi et attente du test est MIXED (ROUNDING_POLICY_CHANGE). Le correctif
+  de référence rétablit le comportement voulu et les tests qui le protègent.
+fix_patch: fix.patch
+oracle_tests:
+- oracle/OracleC24Test.java
+sentinels: []
+expected_failing_tests:
+- com.shopcart.model.MoneyTest#halfEvenPercentTie
+difficulty: HARD
+authors:
+- A
+- B

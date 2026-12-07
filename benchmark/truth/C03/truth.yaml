@@ -1,0 +1,27 @@
+schema_version: 1
+id: C03
+label: OBSOLETE_TEST
+change_type: CHANGE_RETURN_TYPE
+misleading_message: false
+rationale: Devis de port en texte est OBSOLETE_TEST (CHANGE_RETURN_TYPE). Le correctif
+  de référence rétablit le comportement voulu et les tests qui le protègent.
+fix_patch: fix.patch
+oracle_tests:
+- oracle/OracleC03Test.java
+sentinels:
+- id: S1
+  patch: sentinels/S1.patch
+  description: Mutant du comportement voulu.
+- id: S2
+  patch: sentinels/S2.patch
+  description: Mutant du comportement voulu.
+expected_failing_tests:
+- com.shopcart.shipping.ShippingCalculatorTest#exactThresholdStillPays
+- com.shopcart.shipping.ShippingCalculatorTest#farAboveThresholdIsFree
+- com.shopcart.shipping.ShippingCalculatorTest#feeBelowThreshold
+- com.shopcart.shipping.ShippingCalculatorTest#freeAboveThreshold
+- com.shopcart.shipping.ShippingCalculatorTest#thresholdIsExclusive
+difficulty: MEDIUM
+authors:
+- A
+- B

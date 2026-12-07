@@ -1,0 +1,14 @@
+diff --git a/src/main/java/com/shopcart/pricing/PricingService.java b/src/main/java/com/shopcart/pricing/PricingService.java
+index e827f14..2a765a8 100644
+--- a/src/main/java/com/shopcart/pricing/PricingService.java
++++ b/src/main/java/com/shopcart/pricing/PricingService.java
+@@ -27,9 +27,6 @@ public final class PricingService {
+         }
+         Money discount = subtotal.minus(afterPromo);
+         Money cap = subtotal.percent(CAP_PERCENT);
+-        if (discount.compareTo(cap) > 0) {
+-            return subtotal.minus(cap);
+-        }
+         return afterPromo;
+     }
+ }

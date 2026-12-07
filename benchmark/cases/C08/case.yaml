@@ -1,0 +1,5 @@
+schema_version: 1
+id: C08
+title: Message de rupture reformulé
+commit_message: Le message de rupture de stock change de forme
+after_patch: after.patch

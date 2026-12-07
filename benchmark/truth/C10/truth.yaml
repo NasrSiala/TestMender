@@ -1,0 +1,23 @@
+schema_version: 1
+id: C10
+label: OBSOLETE_TEST
+change_type: CONSTRUCTOR_TO_BUILDER
+misleading_message: false
+rationale: Carte cadeau construite par builder est OBSOLETE_TEST (CONSTRUCTOR_TO_BUILDER).
+  Le correctif de référence rétablit le comportement voulu et les tests qui le protègent.
+fix_patch: fix.patch
+oracle_tests:
+- oracle/OracleC10Test.java
+sentinels:
+- id: S1
+  patch: sentinels/S1.patch
+  description: Mutant du comportement voulu.
+- id: S2
+  patch: sentinels/S2.patch
+  description: Mutant du comportement voulu.
+expected_failing_tests:
+- com.shopcart.pricing.GiftCardTest#compile
+difficulty: HARD
+authors:
+- A
+- B

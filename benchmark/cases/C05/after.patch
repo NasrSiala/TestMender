@@ -1,0 +1,35 @@
+diff --git a/src/main/java/com/shopcart/inventory/Inventory.java b/src/main/java/com/shopcart/inventory/Inventory.java
+index 811b39d..d368018 100644
+--- a/src/main/java/com/shopcart/inventory/Inventory.java
++++ b/src/main/java/com/shopcart/inventory/Inventory.java
+@@ -32,7 +32,7 @@ public final class Inventory {
+         }
+         int stock = available(sku);
+         if (stock < quantity) {
+-            throw new InsufficientStockException(sku, quantity, stock);
++            throw new StockShortageException(sku, quantity, stock);
+         }
+         onHand.put(sku, stock - quantity);
+         reserved.put(sku, reserved(sku) + quantity);
+diff --git a/src/main/java/com/shopcart/inventory/InsufficientStockException.java b/src/main/java/com/shopcart/inventory/StockShortageException.java
+similarity index 74%
+rename from src/main/java/com/shopcart/inventory/InsufficientStockException.java
+rename to src/main/java/com/shopcart/inventory/StockShortageException.java
+index 333f7cc..6c78eb5 100644
+--- a/src/main/java/com/shopcart/inventory/InsufficientStockException.java
++++ b/src/main/java/com/shopcart/inventory/StockShortageException.java
+@@ -1,12 +1,12 @@
+ package com.shopcart.inventory;
+ 
+-public final class InsufficientStockException extends RuntimeException {
++public final class StockShortageException extends RuntimeException {
+ 
+     private final String sku;
+     private final int requested;
+     private final int available;
+ 
+-    public InsufficientStockException(String sku, int requested, int available) {
++    public StockShortageException(String sku, int requested, int available) {
+         super("stock insuffisant pour " + sku);
+         this.sku = sku;
+         this.requested = requested;

@@ -1,0 +1,5 @@
+schema_version: 1
+id: C31
+title: Taxe électronique divisée
+commit_message: La taxe électronique est divisée par dix
+after_patch: after.patch

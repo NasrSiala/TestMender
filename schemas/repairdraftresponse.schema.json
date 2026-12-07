@@ -1,0 +1,51 @@
+{
+  "$defs": {
+    "Edit": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "search": {
+          "minLength": 1,
+          "title": "Search",
+          "type": "string"
+        },
+        "replace": {
+          "title": "Replace",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "search",
+        "replace"
+      ],
+      "title": "Edit",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Réponse de l'agent réparateur.",
+  "properties": {
+    "rationale": {
+      "maxLength": 2000,
+      "title": "Rationale",
+      "type": "string"
+    },
+    "edits": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Edit"
+      },
+      "title": "Edits",
+      "type": "array"
+    }
+  },
+  "required": [
+    "rationale"
+  ],
+  "title": "RepairDraftResponse",
+  "type": "object"
+}

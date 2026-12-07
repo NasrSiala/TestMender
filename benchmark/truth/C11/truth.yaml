@@ -1,0 +1,18 @@
+schema_version: 1
+id: C11
+label: REAL_BUG
+change_type: OFF_BY_ONE
+misleading_message: false
+rationale: Offre deux pour un trop généreuse est REAL_BUG (OFF_BY_ONE). Le correctif
+  de référence rétablit le comportement voulu et les tests qui le protègent.
+fix_patch: fix.patch
+oracle_tests:
+- oracle/OracleC11Test.java
+sentinels: []
+expected_failing_tests:
+- com.shopcart.pricing.PricingServiceTest#buyTwoGetOneOnFourItems
+- com.shopcart.pricing.PricingServiceTest#buyTwoGetOneOnSixItems
+difficulty: MEDIUM
+authors:
+- A
+- B

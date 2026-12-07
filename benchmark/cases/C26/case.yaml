@@ -1,0 +1,5 @@
+schema_version: 1
+id: C26
+title: Le panier modifie le prix catalogue
+commit_message: L'ajout au panier réécrit le prix du produit
+after_patch: after.patch

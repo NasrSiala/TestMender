@@ -1,0 +1,29 @@
+diff --git a/src/main/java/com/shopcart/checkout/CheckoutService.java b/src/main/java/com/shopcart/checkout/CheckoutService.java
+index b31dd3a..286fa03 100644
+--- a/src/main/java/com/shopcart/checkout/CheckoutService.java
++++ b/src/main/java/com/shopcart/checkout/CheckoutService.java
+@@ -44,7 +44,7 @@ public final class CheckoutService {
+         }
+         lastHolds.clear();
+         for (CartItem item : cart.items()) {
+-            lastHolds.add(inventory.reserve(item.product().sku(), item.quantity()));
++            lastHolds.add(inventory.reserve(item.product().sku(), item.quantity(), "commande"));
+         }
+         Money net = pricing.merchandiseTotal(cart, percent, offer, promo);
+         Money tax = taxes.taxAfterDiscount(cart, net);
+diff --git a/src/main/java/com/shopcart/inventory/Inventory.java b/src/main/java/com/shopcart/inventory/Inventory.java
+index 811b39d..b3502e2 100644
+--- a/src/main/java/com/shopcart/inventory/Inventory.java
++++ b/src/main/java/com/shopcart/inventory/Inventory.java
+@@ -26,7 +26,10 @@ public final class Inventory {
+         return reserved.getOrDefault(sku, 0);
+     }
+ 
+-    public StockReservation reserve(String sku, int quantity) {
++    public StockReservation reserve(String sku, int quantity, String reason) {
++        if (reason == null || reason.isBlank()) {
++            throw new IllegalArgumentException("motif vide");
++        }
+         if (quantity <= 0) {
+             throw new IllegalArgumentException("quantité non positive");
+         }

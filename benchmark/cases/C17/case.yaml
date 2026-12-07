@@ -1,0 +1,5 @@
+schema_version: 1
+id: C17
+title: Réservation sans décrément
+commit_message: La réservation ne met plus à jour le stock
+after_patch: after.patch

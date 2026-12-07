@@ -1,0 +1,22 @@
+schema_version: 1
+id: C17
+label: REAL_BUG
+change_type: LOST_STATE_UPDATE
+misleading_message: false
+rationale: Réservation sans décrément est REAL_BUG (LOST_STATE_UPDATE). Le correctif
+  de référence rétablit le comportement voulu et les tests qui le protègent.
+fix_patch: fix.patch
+oracle_tests:
+- oracle/OracleC17Test.java
+sentinels: []
+expected_failing_tests:
+- com.shopcart.checkout.CheckoutServiceTest#cancelRestocks
+- com.shopcart.checkout.CheckoutServiceTest#reservesThenConfirmsStock
+- com.shopcart.inventory.InventoryTest#confirmRemovesTheHold
+- com.shopcart.inventory.InventoryTest#releaseRestoresAvailable
+- com.shopcart.inventory.InventoryTest#reserveDecrementsAvailable
+- com.shopcart.inventory.InventoryTest#secondReserveSeesTheReducedStock
+difficulty: HARD
+authors:
+- A
+- B

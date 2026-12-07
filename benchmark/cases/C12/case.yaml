@@ -1,0 +1,5 @@
+schema_version: 1
+id: C12
+title: Signe de la remise en pourcentage
+commit_message: A quick fix for the percent sign
+after_patch: after.patch

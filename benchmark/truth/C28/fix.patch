@@ -1,0 +1,13 @@
+diff --git a/src/test/java/com/shopcart/checkout/OrderTest.java b/src/test/java/com/shopcart/checkout/OrderTest.java
+index a8693c4..7732579 100644
+--- a/src/test/java/com/shopcart/checkout/OrderTest.java
++++ b/src/test/java/com/shopcart/checkout/OrderTest.java
+@@ -38,7 +38,7 @@ class OrderTest {
+ 
+     @Test
+     void statusCodeMatchesTheName() {
+-        assertEquals("PLACED", OrderStatus.PLACED.code());
++        assertEquals("placed", OrderStatus.PLACED.code());
+         assertEquals(4, OrderStatus.values().length);
+     }
+ 

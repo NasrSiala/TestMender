@@ -1,0 +1,14 @@
+diff --git a/src/main/java/com/shopcart/tax/TaxCalculator.java b/src/main/java/com/shopcart/tax/TaxCalculator.java
+index c776089..d7eeb8c 100644
+--- a/src/main/java/com/shopcart/tax/TaxCalculator.java
++++ b/src/main/java/com/shopcart/tax/TaxCalculator.java
+@@ -25,9 +25,6 @@ public final class TaxCalculator {
+             throw new IllegalArgumentException("base nulle");
+         }
+         BigDecimal rate = BigDecimal.valueOf(rateBasisPoints(category)).movePointLeft(4);
+-        if (category == Category.ELECTRONICS) {
+-            return Money.of(net.amount().multiply(rate).divide(BigDecimal.TEN, 8, RoundingMode.HALF_EVEN).toPlainString());
+-        }
+         return Money.of(net.amount().multiply(rate).setScale(8, RoundingMode.HALF_EVEN).toPlainString());
+     }
+ 

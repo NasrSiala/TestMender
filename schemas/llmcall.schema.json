@@ -1,0 +1,218 @@
+{
+  "$defs": {
+    "AgentRole": {
+      "enum": [
+        "DIAGNOSER",
+        "REPAIRER",
+        "CRITIC"
+      ],
+      "title": "AgentRole",
+      "type": "string"
+    },
+    "LlmOptions": {
+      "additionalProperties": false,
+      "properties": {
+        "temperature": {
+          "default": 0.0,
+          "title": "Temperature",
+          "type": "number"
+        },
+        "seed": {
+          "default": 42,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "num_ctx": {
+          "default": 8192,
+          "title": "Num Ctx",
+          "type": "integer"
+        }
+      },
+      "title": "LlmOptions",
+      "type": "object"
+    },
+    "Message": {
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "enum": [
+            "system",
+            "user",
+            "assistant"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "content": {
+          "title": "Content",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "content"
+      ],
+      "title": "Message",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "E-llm_call — une ligne de prompts.jsonl (journal de prompts, NFR-04).",
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "call_id": {
+      "title": "Call Id",
+      "type": "string"
+    },
+    "attempt_key": {
+      "title": "Attempt Key",
+      "type": "string"
+    },
+    "timestamp": {
+      "format": "date-time",
+      "title": "Timestamp",
+      "type": "string"
+    },
+    "model": {
+      "title": "Model",
+      "type": "string"
+    },
+    "options": {
+      "$ref": "#/$defs/LlmOptions"
+    },
+    "variant": {
+      "title": "Variant",
+      "type": "string"
+    },
+    "version": {
+      "title": "Version",
+      "type": "string"
+    },
+    "template_sha256": {
+      "title": "Template Sha256",
+      "type": "string"
+    },
+    "schema_sha256": {
+      "title": "Schema Sha256",
+      "type": "string"
+    },
+    "messages": {
+      "items": {
+        "$ref": "#/$defs/Message"
+      },
+      "title": "Messages",
+      "type": "array"
+    },
+    "raw_response": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Raw Response"
+    },
+    "parsed_ok": {
+      "title": "Parsed Ok",
+      "type": "boolean"
+    },
+    "error": {
+      "anyOf": [
+        {
+          "enum": [
+            "INVALID_JSON",
+            "SCHEMA_ERROR",
+            "TIMEOUT",
+            "UNAVAILABLE"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Error"
+    },
+    "retry_index": {
+      "maximum": 2,
+      "minimum": 0,
+      "title": "Retry Index",
+      "type": "integer"
+    },
+    "prompt_tokens": {
+      "default": 0,
+      "title": "Prompt Tokens",
+      "type": "integer"
+    },
+    "completion_tokens": {
+      "default": 0,
+      "title": "Completion Tokens",
+      "type": "integer"
+    },
+    "latency_ms": {
+      "default": 0,
+      "title": "Latency Ms",
+      "type": "integer"
+    },
+    "cache_hit": {
+      "title": "Cache Hit",
+      "type": "boolean"
+    },
+    "cache_key": {
+      "title": "Cache Key",
+      "type": "string"
+    },
+    "agent_role": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AgentRole"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "agent_round": {
+      "anyOf": [
+        {
+          "maximum": 2,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Agent Round"
+    }
+  },
+  "required": [
+    "call_id",
+    "attempt_key",
+    "timestamp",
+    "model",
+    "options",
+    "variant",
+    "version",
+    "template_sha256",
+    "schema_sha256",
+    "messages",
+    "parsed_ok",
+    "retry_index",
+    "cache_hit",
+    "cache_key"
+  ],
+  "title": "LlmCall",
+  "type": "object"
+}

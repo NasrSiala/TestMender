@@ -1,0 +1,38 @@
+{
+  "$defs": {
+    "Verdict": {
+      "enum": [
+        "OBSOLETE_TEST",
+        "REAL_BUG",
+        "UNSURE"
+      ],
+      "title": "Verdict",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Réponse de l'agent diagnostiqueur (aucune modification).",
+  "properties": {
+    "verdict": {
+      "$ref": "#/$defs/Verdict"
+    },
+    "confidence": {
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Confidence",
+      "type": "number"
+    },
+    "rationale": {
+      "maxLength": 2000,
+      "title": "Rationale",
+      "type": "string"
+    }
+  },
+  "required": [
+    "verdict",
+    "confidence",
+    "rationale"
+  ],
+  "title": "Diagnosis",
+  "type": "object"
+}

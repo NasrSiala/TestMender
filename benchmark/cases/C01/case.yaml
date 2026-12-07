@@ -1,0 +1,5 @@
+schema_version: 1
+id: C01
+title: Compteur d'unités du panier
+commit_message: Renomme le compteur d'unités du panier
+after_patch: after.patch

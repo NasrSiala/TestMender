@@ -1,0 +1,39 @@
+{
+  "$defs": {
+    "CriticDecision": {
+      "enum": [
+        "ACCEPT",
+        "REVISE",
+        "REJECT_VERDICT"
+      ],
+      "title": "CriticDecision",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Réponse de l'agent critique (statique, jamais utilisée pour l'issue).",
+  "properties": {
+    "decision": {
+      "$ref": "#/$defs/CriticDecision"
+    },
+    "reasons": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 5,
+      "title": "Reasons",
+      "type": "array"
+    },
+    "suspected_masking": {
+      "default": false,
+      "title": "Suspected Masking",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "decision"
+  ],
+  "title": "CriticReview",
+  "type": "object"
+}

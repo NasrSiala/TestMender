@@ -1,0 +1,5 @@
+schema_version: 1
+id: C28
+title: Code d'état en minuscules
+commit_message: Le code d'état est écrit en minuscules
+after_patch: after.patch

@@ -1,0 +1,5 @@
+schema_version: 1
+id: C03
+title: Devis de port en texte
+commit_message: Le devis de port est maintenant une chaîne
+after_patch: after.patch

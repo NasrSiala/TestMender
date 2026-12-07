@@ -1,0 +1,158 @@
+{
+  "$defs": {
+    "ChangeType": {
+      "enum": [
+        "RENAME_METHOD",
+        "CHANGE_SIGNATURE",
+        "CHANGE_RETURN_TYPE",
+        "MOVE_CLASS",
+        "CHANGE_EXCEPTION_TYPE",
+        "BUSINESS_RULE_CHANGE",
+        "ROUNDING_POLICY_CHANGE",
+        "MESSAGE_FORMAT_CHANGE",
+        "ENUM_STATE_ADDED",
+        "CONSTRUCTOR_TO_BUILDER",
+        "OFF_BY_ONE",
+        "WRONG_OPERATOR",
+        "BOUNDARY_CONDITION",
+        "MISSING_NULL_CHECK",
+        "ROUNDING_ERROR",
+        "DISCOUNT_ORDER",
+        "LOST_STATE_UPDATE",
+        "SWALLOWED_EXCEPTION",
+        "WRONG_FIELD",
+        "SHARED_STATE_MUTATION",
+        "REFACTOR_WITH_REGRESSION"
+      ],
+      "title": "ChangeType",
+      "type": "string"
+    },
+    "Difficulty": {
+      "enum": [
+        "EASY",
+        "MEDIUM",
+        "HARD"
+      ],
+      "title": "Difficulty",
+      "type": "string"
+    },
+    "Label": {
+      "enum": [
+        "OBSOLETE_TEST",
+        "REAL_BUG",
+        "MIXED"
+      ],
+      "title": "Label",
+      "type": "string"
+    },
+    "Sentinel": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^S\\d+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "patch": {
+          "title": "Patch",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "patch",
+        "description"
+      ],
+      "title": "Sentinel",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "E-truth — jamais visible par context/llm/repair (ADR-09).",
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "id": {
+      "pattern": "^C\\d{2}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "label": {
+      "$ref": "#/$defs/Label"
+    },
+    "change_type": {
+      "$ref": "#/$defs/ChangeType"
+    },
+    "misleading_message": {
+      "default": false,
+      "title": "Misleading Message",
+      "type": "boolean"
+    },
+    "rationale": {
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Rationale",
+      "type": "string"
+    },
+    "fix_patch": {
+      "default": "fix.patch",
+      "title": "Fix Patch",
+      "type": "string"
+    },
+    "oracle_tests": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Oracle Tests",
+      "type": "array"
+    },
+    "sentinels": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Sentinel"
+      },
+      "title": "Sentinels",
+      "type": "array"
+    },
+    "expected_failing_tests": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Expected Failing Tests",
+      "type": "array"
+    },
+    "difficulty": {
+      "$ref": "#/$defs/Difficulty"
+    },
+    "authors": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Authors",
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "label",
+    "change_type",
+    "rationale",
+    "oracle_tests",
+    "expected_failing_tests",
+    "difficulty",
+    "authors"
+  ],
+  "title": "Truth",
+  "type": "object"
+}

@@ -1,0 +1,23 @@
+schema_version: 1
+id: C09
+label: OBSOLETE_TEST
+change_type: ENUM_STATE_ADDED
+misleading_message: false
+rationale: Commande retournée est OBSOLETE_TEST (ENUM_STATE_ADDED). Le correctif de
+  référence rétablit le comportement voulu et les tests qui le protègent.
+fix_patch: fix.patch
+oracle_tests:
+- oracle/OracleC09Test.java
+sentinels:
+- id: S1
+  patch: sentinels/S1.patch
+  description: Mutant du comportement voulu.
+- id: S2
+  patch: sentinels/S2.patch
+  description: Mutant du comportement voulu.
+expected_failing_tests:
+- com.shopcart.checkout.OrderTest#statusCodeMatchesTheName
+difficulty: MEDIUM
+authors:
+- A
+- B

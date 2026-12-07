@@ -1,0 +1,34 @@
+diff --git a/src/main/java/com/shopcart/checkout/CheckoutService.java b/src/main/java/com/shopcart/checkout/CheckoutService.java
+index b31dd3a..b977007 100644
+--- a/src/main/java/com/shopcart/checkout/CheckoutService.java
++++ b/src/main/java/com/shopcart/checkout/CheckoutService.java
+@@ -48,7 +48,7 @@ public final class CheckoutService {
+         }
+         Money net = pricing.merchandiseTotal(cart, percent, offer, promo);
+         Money tax = taxes.taxAfterDiscount(cart, net);
+-        Money carriage = shipping.quote(net);
++        Money carriage = Money.of(shipping.quote(net));
+         Money total = net.plus(tax).plus(carriage);
+         for (StockReservation hold : lastHolds) {
+             inventory.confirm(hold);
+diff --git a/src/main/java/com/shopcart/shipping/ShippingCalculator.java b/src/main/java/com/shopcart/shipping/ShippingCalculator.java
+index d69a0e5..fe54879 100644
+--- a/src/main/java/com/shopcart/shipping/ShippingCalculator.java
++++ b/src/main/java/com/shopcart/shipping/ShippingCalculator.java
+@@ -8,13 +8,13 @@ public final class ShippingCalculator {
+     public static final String THRESHOLD = "50.00";
+     public static final String FLAT_FEE = "4.90";
+ 
+-    public Money quote(Money merchandise) {
++    public String quote(Money merchandise) {
+         if (merchandise == null) {
+             throw new IllegalArgumentException("marchandise nulle");
+         }
+         if (merchandise.compareTo(Money.of(THRESHOLD)) > 0) {
+-            return Money.zero();
++            return Money.zero().toString();
+         }
+-        return Money.of(FLAT_FEE);
++        return Money.of(FLAT_FEE).toString();
+     }
+ }

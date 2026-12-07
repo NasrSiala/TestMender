@@ -1,0 +1,25 @@
+diff --git a/src/main/java/com/shopcart/checkout/OrderStatus.java b/src/main/java/com/shopcart/checkout/OrderStatus.java
+index e089df1..a860d5f 100644
+--- a/src/main/java/com/shopcart/checkout/OrderStatus.java
++++ b/src/main/java/com/shopcart/checkout/OrderStatus.java
+@@ -4,7 +4,8 @@ public enum OrderStatus {
+     PLACED,
+     PAID,
+     SHIPPED,
+-    CANCELLED;
++    CANCELLED,
++    RETURNED;
+ 
+     public String code() {
+         return name();
+@@ -16,8 +17,8 @@ public enum OrderStatus {
+         }
+         return switch (this) {
+             case PLACED -> next == PAID || next == CANCELLED;
+-            case PAID -> next == SHIPPED;
+-            case SHIPPED, CANCELLED -> false;
++            case PAID -> next == SHIPPED || next == RETURNED;
++            case SHIPPED, CANCELLED, RETURNED -> false;
+         };
+     }
+ }

@@ -1,0 +1,13 @@
+diff --git a/src/main/java/com/shopcart/tax/TaxCalculator.java b/src/main/java/com/shopcart/tax/TaxCalculator.java
+index 33c8447..62c7ce7 100644
+--- a/src/main/java/com/shopcart/tax/TaxCalculator.java
++++ b/src/main/java/com/shopcart/tax/TaxCalculator.java
+@@ -15,7 +15,7 @@ public final class TaxCalculator {
+             throw new IllegalArgumentException("catégorie nulle");
+         }
+         return switch (category) {
+-            case FOOD -> 600;
++            case FOOD -> 550;
+             case BOOKS -> 550;
+             case ELECTRONICS, OTHER -> 2000;
+         };

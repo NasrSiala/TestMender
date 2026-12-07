@@ -1,0 +1,24 @@
+schema_version: 1
+id: C07
+label: OBSOLETE_TEST
+change_type: ROUNDING_POLICY_CHANGE
+misleading_message: false
+rationale: Arrondi commercial half up est OBSOLETE_TEST (ROUNDING_POLICY_CHANGE).
+  Le correctif de référence rétablit le comportement voulu et les tests qui le protègent.
+fix_patch: fix.patch
+oracle_tests:
+- oracle/OracleC07Test.java
+sentinels:
+- id: S1
+  patch: sentinels/S1.patch
+  description: Mutant du comportement voulu.
+- id: S2
+  patch: sentinels/S2.patch
+  description: Mutant du comportement voulu.
+expected_failing_tests:
+- com.shopcart.model.MoneyTest#halfEvenKeepsEvenDigit
+- com.shopcart.model.MoneyTest#halfEvenPercentTie
+difficulty: MEDIUM
+authors:
+- A
+- B

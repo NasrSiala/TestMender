@@ -1,0 +1,17 @@
+diff --git a/src/main/java/com/shopcart/checkout/CheckoutService.java b/src/main/java/com/shopcart/checkout/CheckoutService.java
+index b31dd3a..9a2129d 100644
+--- a/src/main/java/com/shopcart/checkout/CheckoutService.java
++++ b/src/main/java/com/shopcart/checkout/CheckoutService.java
+@@ -44,7 +44,11 @@ public final class CheckoutService {
+         }
+         lastHolds.clear();
+         for (CartItem item : cart.items()) {
+-            lastHolds.add(inventory.reserve(item.product().sku(), item.quantity()));
++            try {
++                lastHolds.add(inventory.reserve(item.product().sku(), item.quantity()));
++            } catch (com.shopcart.inventory.InsufficientStockException ignored) {
++                // la rupture est avalée
++            }
+         }
+         Money net = pricing.merchandiseTotal(cart, percent, offer, promo);
+         Money tax = taxes.taxAfterDiscount(cart, net);

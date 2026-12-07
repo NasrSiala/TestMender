@@ -1,0 +1,17 @@
+schema_version: 1
+id: C29
+label: REAL_BUG
+change_type: REFACTOR_WITH_REGRESSION
+misleading_message: false
+rationale: Plafond de remise oublié est REAL_BUG (REFACTOR_WITH_REGRESSION). Le correctif
+  de référence rétablit le comportement voulu et les tests qui le protègent.
+fix_patch: fix.patch
+oracle_tests:
+- oracle/OracleC29Test.java
+sentinels: []
+expected_failing_tests:
+- com.shopcart.pricing.PricingServiceTest#capAtFiftyPercent
+difficulty: MEDIUM
+authors:
+- A
+- B

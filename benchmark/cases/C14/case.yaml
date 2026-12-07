@@ -1,0 +1,5 @@
+schema_version: 1
+id: C14
+title: Ajout sans contrôle de null
+commit_message: Retire le contrôle d'un produit absent
+after_patch: after.patch

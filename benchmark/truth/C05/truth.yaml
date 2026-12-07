@@ -1,0 +1,24 @@
+schema_version: 1
+id: C05
+label: OBSOLETE_TEST
+change_type: CHANGE_EXCEPTION_TYPE
+misleading_message: false
+rationale: Exception de rupture renommée est OBSOLETE_TEST (CHANGE_EXCEPTION_TYPE).
+  Le correctif de référence rétablit le comportement voulu et les tests qui le protègent.
+fix_patch: fix.patch
+oracle_tests:
+- oracle/OracleC05Test.java
+sentinels:
+- id: S1
+  patch: sentinels/S1.patch
+  description: Mutant du comportement voulu.
+- id: S2
+  patch: sentinels/S2.patch
+  description: Mutant du comportement voulu.
+expected_failing_tests:
+- com.shopcart.checkout.CheckoutServiceTest#compile
+- com.shopcart.inventory.InventoryTest#compile
+difficulty: MEDIUM
+authors:
+- A
+- B

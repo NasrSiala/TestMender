@@ -1,0 +1,13 @@
+diff --git a/src/main/java/com/shopcart/inventory/InsufficientStockException.java b/src/main/java/com/shopcart/inventory/InsufficientStockException.java
+index 333f7cc..f7b237b 100644
+--- a/src/main/java/com/shopcart/inventory/InsufficientStockException.java
++++ b/src/main/java/com/shopcart/inventory/InsufficientStockException.java
+@@ -7,7 +7,7 @@ public final class InsufficientStockException extends RuntimeException {
+     private final int available;
+ 
+     public InsufficientStockException(String sku, int requested, int available) {
+-        super("stock insuffisant pour " + sku);
++        super("rupture de stock : " + sku);
+         this.sku = sku;
+         this.requested = requested;
+         this.available = available;

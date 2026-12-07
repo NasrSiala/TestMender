@@ -1,0 +1,27 @@
+diff --git a/src/test/java/com/shopcart/pricing/GiftCardTest.java b/src/test/java/com/shopcart/pricing/GiftCardTest.java
+index 58b0568..ad6ea2e 100644
+--- a/src/test/java/com/shopcart/pricing/GiftCardTest.java
++++ b/src/test/java/com/shopcart/pricing/GiftCardTest.java
+@@ -10,19 +10,19 @@ class GiftCardTest {
+ 
+     @Test
+     void constructsWithCodeAndValue() {
+-        GiftCard card = new GiftCard("GIFT10", Money.of("10.00"));
++        GiftCard card = GiftCard.builder().code("GIFT10").value(Money.of("10.00")).build();
+         assertEquals("GIFT10", card.code());
+         assertEquals(Money.of("10.00"), card.value());
+     }
+ 
+     @Test
+     void appliedAmountCannotExceedMerchandise() {
+-        GiftCard card = new GiftCard("GIFT10", Money.of("10.00"));
++        GiftCard card = GiftCard.builder().code("GIFT10").value(Money.of("10.00")).build();
+         assertEquals(Money.of("4.00"), card.appliedTo(Money.of("4.00")));
+     }
+ 
+     @Test
+     void rejectsEmptyValue() {
+-        assertThrows(IllegalArgumentException.class, () -> new GiftCard("GIFT", Money.zero()));
++        assertThrows(IllegalArgumentException.class, () -> GiftCard.builder().code("GIFT").value(Money.zero()).build());
+     }
+ }

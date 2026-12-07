@@ -1,0 +1,5 @@
+schema_version: 1
+id: C02
+title: Réservation avec un motif
+commit_message: Ajoute un motif obligatoire à la réservation de stock
+after_patch: after.patch

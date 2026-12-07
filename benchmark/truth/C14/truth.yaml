@@ -1,0 +1,17 @@
+schema_version: 1
+id: C14
+label: REAL_BUG
+change_type: MISSING_NULL_CHECK
+misleading_message: false
+rationale: Ajout sans contrôle de null est REAL_BUG (MISSING_NULL_CHECK). Le correctif
+  de référence rétablit le comportement voulu et les tests qui le protègent.
+fix_patch: fix.patch
+oracle_tests:
+- oracle/OracleC14Test.java
+sentinels: []
+expected_failing_tests:
+- com.shopcart.model.CartTest#rejectsNullProduct
+difficulty: EASY
+authors:
+- A
+- B

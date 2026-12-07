@@ -1,0 +1,23 @@
+schema_version: 1
+id: C15
+label: REAL_BUG
+change_type: ROUNDING_ERROR
+misleading_message: false
+rationale: Pourcentage gonflé d'un centime est REAL_BUG (ROUNDING_ERROR). Le correctif
+  de référence rétablit le comportement voulu et les tests qui le protègent.
+fix_patch: fix.patch
+oracle_tests:
+- oracle/OracleC15Test.java
+sentinels: []
+expected_failing_tests:
+- com.shopcart.checkout.CheckoutServiceTest#appliesDiscountBeforeTax
+- com.shopcart.model.MoneyTest#halfEvenPercentTie
+- com.shopcart.model.MoneyTest#percentOfExactAmount
+- com.shopcart.pricing.PricingServiceTest#capAtFiftyPercent
+- com.shopcart.pricing.PricingServiceTest#percentOffTen
+- com.shopcart.pricing.PricingServiceTest#promoTakesTenPercent
+- com.shopcart.pricing.PromoCodeTest#discountOnHundred
+difficulty: HARD
+authors:
+- A
+- B

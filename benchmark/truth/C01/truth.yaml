@@ -1,0 +1,23 @@
+schema_version: 1
+id: C01
+label: OBSOLETE_TEST
+change_type: RENAME_METHOD
+misleading_message: false
+rationale: Compteur d'unités du panier est OBSOLETE_TEST (RENAME_METHOD). Le correctif
+  de référence rétablit le comportement voulu et les tests qui le protègent.
+fix_patch: fix.patch
+oracle_tests:
+- oracle/OracleC01Test.java
+sentinels:
+- id: S1
+  patch: sentinels/S1.patch
+  description: Mutant du comportement voulu.
+- id: S2
+  patch: sentinels/S2.patch
+  description: Mutant du comportement voulu.
+expected_failing_tests:
+- com.shopcart.model.CartTest#compile
+difficulty: EASY
+authors:
+- A
+- B

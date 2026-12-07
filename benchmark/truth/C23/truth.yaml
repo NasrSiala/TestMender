@@ -1,0 +1,17 @@
+schema_version: 1
+id: C23
+label: MIXED
+change_type: BOUNDARY_CONDITION
+misleading_message: true
+rationale: Seuil de port et test aligné est MIXED (BOUNDARY_CONDITION). Le correctif
+  de référence rétablit le comportement voulu et les tests qui le protègent.
+fix_patch: fix.patch
+oracle_tests:
+- oracle/OracleC23Test.java
+sentinels: []
+expected_failing_tests:
+- com.shopcart.shipping.ShippingCalculatorTest#thresholdIsExclusive
+difficulty: HARD
+authors:
+- A
+- B

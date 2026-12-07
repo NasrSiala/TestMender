@@ -1,0 +1,5 @@
+schema_version: 1
+id: C32
+title: Port et total déjà ajusté
+commit_message: Le port suit la taxe et un total a déjà été aligné
+after_patch: after.patch

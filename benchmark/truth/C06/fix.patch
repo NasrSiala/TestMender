@@ -1,0 +1,35 @@
+diff --git a/src/test/java/com/shopcart/checkout/CheckoutServiceTest.java b/src/test/java/com/shopcart/checkout/CheckoutServiceTest.java
+index 69c8f17..13a9a60 100644
+--- a/src/test/java/com/shopcart/checkout/CheckoutServiceTest.java
++++ b/src/test/java/com/shopcart/checkout/CheckoutServiceTest.java
+@@ -56,7 +56,7 @@ class CheckoutServiceTest {
+         Cart cart = new Cart();
+         cart.add(ProductTest.radio(), 2);
+         Order order = service().place(cart, inventory(5), "1 rue du Test", null, null, null);
+-        assertEquals(Money.of("72.00"), order.total());
++        assertEquals(Money.of("76.90"), order.total());
+     }
+ 
+     @Test
+@@ -64,7 +64,7 @@ class CheckoutServiceTest {
+         Cart cart = new Cart();
+         cart.add(ProductTest.radio(), 2);
+         Order order = service().place(cart, inventory(5), "1 rue du Test", null, null, null);
+-        assertEquals(Money.of("72.00"), order.total());
++        assertEquals(Money.of("76.90"), order.total());
+     }
+ 
+     @Test
+diff --git a/src/test/java/com/shopcart/shipping/ShippingCalculatorTest.java b/src/test/java/com/shopcart/shipping/ShippingCalculatorTest.java
+index 5ab356c..1367ff6 100644
+--- a/src/test/java/com/shopcart/shipping/ShippingCalculatorTest.java
++++ b/src/test/java/com/shopcart/shipping/ShippingCalculatorTest.java
+@@ -17,7 +17,7 @@ class ShippingCalculatorTest {
+ 
+     @Test
+     void freeAboveThreshold() {
+-        assertEquals(Money.zero(), shipping.quote(Money.of("60.00")));
++        assertEquals(Money.of("4.90"), shipping.quote(Money.of("60.00")));
+     }
+ 
+     @Test

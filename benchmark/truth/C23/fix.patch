@@ -1,0 +1,26 @@
+diff --git a/src/main/java/com/shopcart/shipping/ShippingCalculator.java b/src/main/java/com/shopcart/shipping/ShippingCalculator.java
+index 55f4042..d69a0e5 100644
+--- a/src/main/java/com/shopcart/shipping/ShippingCalculator.java
++++ b/src/main/java/com/shopcart/shipping/ShippingCalculator.java
+@@ -12,7 +12,7 @@ public final class ShippingCalculator {
+         if (merchandise == null) {
+             throw new IllegalArgumentException("marchandise nulle");
+         }
+-        if (merchandise.compareTo(Money.of(THRESHOLD)) >= 0) {
++        if (merchandise.compareTo(Money.of(THRESHOLD)) > 0) {
+             return Money.zero();
+         }
+         return Money.of(FLAT_FEE);
+diff --git a/src/test/java/com/shopcart/shipping/ShippingCalculatorTest.java b/src/test/java/com/shopcart/shipping/ShippingCalculatorTest.java
+index 9ade244..5ab356c 100644
+--- a/src/test/java/com/shopcart/shipping/ShippingCalculatorTest.java
++++ b/src/test/java/com/shopcart/shipping/ShippingCalculatorTest.java
+@@ -22,7 +22,7 @@ class ShippingCalculatorTest {
+ 
+     @Test
+     void exactThresholdStillPays() {
+-        assertEquals(Money.zero(), shipping.quote(Money.of("50.00")));
++        assertEquals(Money.of("4.90"), shipping.quote(Money.of("50.00")));
+     }
+ 
+     @Test

@@ -1,0 +1,13 @@
+diff --git a/src/main/java/com/shopcart/pricing/PricingService.java b/src/main/java/com/shopcart/pricing/PricingService.java
+index e827f14..32e3ff7 100644
+--- a/src/main/java/com/shopcart/pricing/PricingService.java
++++ b/src/main/java/com/shopcart/pricing/PricingService.java
+@@ -19,7 +19,7 @@ public final class PricingService {
+         }
+         Money afterPercent = afterOffer;
+         if (percent != null) {
+-            afterPercent = afterOffer.minus(percent.discount(afterOffer));
++            afterPercent = afterOffer.plus(percent.discount(afterOffer));
+         }
+         Money afterPromo = afterPercent;
+         if (promo != null) {

@@ -1,0 +1,13 @@
+diff --git a/src/main/java/com/shopcart/checkout/OrderStatus.java b/src/main/java/com/shopcart/checkout/OrderStatus.java
+index a860d5f..f0a47e0 100644
+--- a/src/main/java/com/shopcart/checkout/OrderStatus.java
++++ b/src/main/java/com/shopcart/checkout/OrderStatus.java
+@@ -8,7 +8,7 @@ public enum OrderStatus {
+     RETURNED;
+ 
+     public String code() {
+-        return name();
++        return this == RETURNED ? "RET" : name();
+     }
+ 
+     public boolean canTransitionTo(OrderStatus next) {
