@@ -4,9 +4,9 @@
 |---|---|
 | Propriétaire | Binôme [TBD: Q-06] |
 | Statut | Validé |
-| Version | v1.0.0 |
-| Dernière mise à jour | 2026-10-26 |
-| Version de la suite | v1.0.0 |
+| Version | v1.3.0 |
+| Dernière mise à jour | 2026-12-09 |
+| Version de la suite | v1.3.0 |
 | Documents liés | [PRD](01-prd.md) · [TRD](02-trd.md) · [App Flow](06-app-flow.md) · [Plan](08-implementation-plan.md) |
 
 ## 1. Objectifs
@@ -97,6 +97,8 @@ Aucun, sauf l'ouverture/fermeture native de `<details>`.
 | C-bar-chart-ci | Barres horizontales SVG avec moustaches d'IC 95 % ; valeur écrite au bout | par variante, par modèle, baseline | — | S-14 |
 | C-callout | Encadré : bordure gauche colorée + titre + texte | info, avertissement, danger | — | S-11 (limites), S-12 (ST-11) |
 | C-prompt-view | Messages système/utilisateur/réponse brute en monospace, repliables | — | réponse invalide marquée ! | S-12 |
+| C-agent-timeline | Chronologie verticale d'une tentative `MULTI_AGENT` : une ligne par appel (rôle, tour, décision, durée), chaque ligne dépliable en C-prompt-view ; décision de la critique en mot + glyphe (✓ ACCEPT, ↺ REVISE, ⤺ REJECT_VERDICT, ⊗ rejet final) | — | appel en relance JSON marqué ! ; dernier appel souligné | S-12 |
+| C-draft-compare | Deux colonnes : premier brouillon / dernier brouillon, chacune avec C-diff-view et C-status-badge de son issue ; une seule colonne si les brouillons sont identiques | — | — | S-12 |
 | C-toc | Sommaire fixe avec ancres | — | section courante soulignée (CSS `:target`) | toutes |
 | C-cli-table | Tableau `rich` (S-04, S-07, S-01) | — | ✓/✗ par cellule | S-01, S-04, S-05, S-07, S-10 |
 | C-cli-progress | Barre `rich` + compteurs (ST-07) | TTY / non-TTY (lignes simples) | — | S-06 |
@@ -121,9 +123,9 @@ Toujours : dénominateur et IC ; axe des pourcentages de 0 à 100 % (pas d'axe t
 ## 19. Notes par écran
 
 - **S-11 Synthèse** : en-tête (run, mode, modèle, commit, date) → 4 tuiles : TRC, TFR-M, TFR-W, Exactitude → matrice de confusion → tableau des issues → C-callout « Limites » (taille du benchmark, modèle 7B, étiquettes produites par les auteurs).
-- **S-12 Détail** : pastille d'issue + étiquette attendue + verdict et confiance → raisonnement du modèle → diff Git du cas → modifications proposées → résultats (suite, oracles, sentinelles tuées/survivantes) → heuristiques → prompts (repliés).
+- **S-12 Détail** : pastille d'issue + étiquette attendue + verdict et confiance → raisonnement du modèle → diff Git du cas → modifications proposées → résultats (suite, oracles, sentinelles tuées/survivantes) → heuristiques → prompts (repliés). Pour `MULTI_AGENT` : C-agent-timeline puis C-draft-compare, insérés avant les résultats.
 - **S-13 Fausses réparations** : tableau filtré FR-M puis FR-W, avec la colonne « Preuve » (oracle en échec / sentinelle survivante).
-- **S-14 Comparaisons** : C-bar-chart-ci du TRC et du TFR-M par variante, ablation du message de commit, baseline, modèles ; tableau des coûts (tokens, latence, équivalent cloud).
+- **S-14 Comparaisons** : C-bar-chart-ci du TRC et du TFR-M par variante, ablation du message de commit, baseline, modèles ; tableau des coûts (tokens, latence, équivalent cloud). Bloc « Appel unique vs multi-agents » : C-bar-chart-ci avec quatre barres par métrique (appel unique, MA sans critique, MA abstention si rejet, MA soumission si rejet), multiplicateur de coût, tableau des statistiques de la critique (REVISE, rejet final, FR bloquées, réparations correctes bloquées) avec dénominateurs.
 
 ## 20. Accessibilité (WCAG 2.2 AA)
 

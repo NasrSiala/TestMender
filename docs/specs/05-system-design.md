@@ -4,9 +4,9 @@
 |---|---|
 | Propriétaire | Binôme [TBD: Q-06] |
 | Statut | Validé |
-| Version | v1.0.0 |
-| Dernière mise à jour | 2026-10-26 |
-| Version de la suite | v1.0.0 |
+| Version | v1.3.0 |
+| Dernière mise à jour | 2026-12-09 |
+| Version de la suite | v1.3.0 |
 | Documents liés | [PRD](01-prd.md) · [TRD](02-trd.md) · [Architecture](03-architecture.md) · [Schéma](04-backend-schema.md) · [App Flow](06-app-flow.md) · [Plan](08-implementation-plan.md) |
 
 ## 1. Cibles et preuves
@@ -20,6 +20,7 @@
 | NFR-05 | Isolation + délai 120 s | FM-08, FM-09 ; copies jetables | T5.3 |
 | NFR-08 | Prompt ≤ 6 000 tokens | §6, FM-06 | T3.4 |
 | NFR-10 | RPO 1 tentative | §7, FM-12 | T5.3 |
+| NFR-11 | Tentative `MULTI_AGENT` p95 ≤ 360 s, ≤ 7 appels d'agents | DF-06 : moyenne ≈ 77 s, p95 ≈ 301 s ; budget d'appels borné par la config | T4.11 |
 
 ## 2. Modèle de charge
 
@@ -29,16 +30,19 @@
 | Config `reference` | 1 modèle × `fs/v1` × 1 répétition × message de commit inclus + baseline | `configs/reference.yaml` |
 | Config `full` | 3 variantes (`zs`, `fs`, `cot`) + ablation du message sur `fs` = 4 configs LLM × 3 répétitions + baseline | `configs/full.yaml` |
 | Config `models` (P2) | 2e modèle × meilleure variante × 3 répétitions | F-15 |
+| Config `agents` (P2) | `MULTI_AGENT` `ma/v1` × même modèle × 3 répétitions × message de commit inclus ; comparée à la meilleure variante LLM de `full` (mêmes cas, mêmes répétitions) via `report --compare` | F-18 |
+| Appels d'agents / tentative `MULTI_AGENT` | ≈ 4,3 en moyenne (3 minimum, 7 maximum) + 15 % de relances JSON ≈ 5 appels | hypothèse : 60 % des premiers brouillons acceptés, 10 % de retours au diagnostiqueur |
+| Tokens / appel d'agent | diagnostiqueur : prompt ≈ 3 500, réponse ≈ 200 ; réparateur : ≈ 3 800 / 600 ; critique : ≈ 4 200 (contexte + modifications) / 250 | estimation |
 | Appels LLM / tentative | 1,2 en moyenne (hypothèse : 15 % de relances) | à mesurer en T3.11 |
 | Tokens / appel | prompt ≈ 3 500 (≤ 6 000), réponse ≈ 600 | estimation |
 
-Tentatives : `reference` = 32 LLM + 32 baseline = **64** ; `full` = 32 × 4 × 3 = 384 LLM + 32 baseline = **416** ; `models` = 96.
+Tentatives : `reference` = 32 LLM + 32 baseline = **64** ; `full` = 32 × 4 × 3 = 384 LLM + 32 baseline = **416** ; `models` = 96 ; `agents` = 32 × 3 = **96**.
 
 ## 3. Hypothèses de performance (machine de référence)
 
 | Opération | Moyenne | p95 | Base de l'estimation |
 |---|---|---|---|
-| Appel LLM 7B Q4 (GPU 8 Go) | 20 s | 45 s | évaluation du prompt ~1 500 tok/s (~2–3 s) + génération ~40 tok/s × 600 tokens (~15 s) |
+| Appel LLM 3B Q4 (RTX 2050, 4 Go, 100 % GPU) | 20 s | 45 s | hypothèse D-09 : évaluation du prompt ~1 000 tok/s (~4 s) + génération ~40 tok/s × 600 tokens (~15 s) ; à mesurer en T7.2 |
 | `mvnw -o -q test` (suite complète, ~60 tests) | 8 s | 12 s | démarrage JVM + compilation incrémentale |
 | `mvnw -o -q test -Dtest=<Classe>` | 6 s | 9 s | |
 | Matérialisation (copie + `git init` + `git apply`) | 2 s | 3 s | |
@@ -55,9 +59,15 @@ Avec une moyenne plus prudente (sentinelles à 15 s, 3 s de pauses) : **≈ 69 s
 
 **Rejeu `reference`** (DF-02) : LLM ≈ 0 ; Maven ≈ 64 × 40 s / 4 workers ≈ **11 min** (marge de 4 min sur NFR-02). Avec 2 workers (RAM 8 Go, Q-09) : ≈ 21 min → NFR-02 non tenue ; repli : `--cases` réduit ou JUnit Console Launcher (ADR-07).
 
-**Mémoire** : 4 JVM Maven × ~600 Mo + Python ~300 Mo + Ollama ~1 Go de RAM (modèle en VRAM ≈ 5 Go) ≈ **3,7 Go** → OK avec 16 Go.
+**Mémoire** : 4 JVM Maven × ~600 Mo + Python ~300 Mo + Ollama ~1 Go de RAM (modèle 3B en VRAM ≈ 2,5 Go avec le cache de contexte, sur 4 Go) ≈ **3,7 Go** → OK avec 16 Go.
 
 **Stockage** : `prompts.jsonl` ≈ 1,2 appel × 20 Ko × 416 ≈ 10 Mo par expérience `full` ; `attempts.jsonl` ≈ 416 × 10 Ko ≈ 4 Mo ; cache gzip ≈ 2 Mo pour `reference`. Copies de travail ≈ 6 Mo chacune, au plus `workers + 2` présentes en même temps. Versionné : ≈ 20 Mo au total → acceptable dans Git.
+
+**Tentative `MULTI_AGENT`** (DF-06) : LLM ≈ diagnostiqueur 3 s + réparateur 7 s × 1,6 + critique 4 s × 1,6 + relances ≈ **23 s** ; Maven : premier brouillon ≈ 35 s + dernier brouillon s'il diffère (≈ 45 % des cas) ≈ 16 s ≈ **51 s** ; + 3 s ≈ **77 s**. p95 (pire chemin : 7 appels au p95 + 1 relance, 2 validations au p95) : LLM 8 × 25 = 200 s ; Maven 2 × 48 = 96 s ; + 5 s ≈ **301 s ≤ 360 s** (NFR-11). Ce calcul additionne des p95 et surestime donc le p95 réel.
+
+**Expérience `agents` en live** : max(96 × 23 s ≈ 37 min ; 96 × 51 s / 4 ≈ 20 min) ≈ **40 min + amorçage ≈ 1 h**. Multiplicateur de coût par rapport à l'appel unique : ≈ **2,4× le temps d'appel LLM**, ≈ **4× les tokens** de prompt (≈ 18 000 contre ≈ 4 200 par tentative). Rejeu `agents` ≈ 20 min (hors NFR-02, qui ne vise que `reference`).
+
+**Stockage `agents`** : `prompts.jsonl` ≈ 5 × 20 Ko × 96 ≈ 10 Mo ; cache gzip ≈ +3 Mo ; total versionné ≈ 33 Mo.
 
 **Premier goulot** : en live, la **génération du GPU** ; en rejeu, le **démarrage des JVM Maven**.
 
@@ -86,6 +96,18 @@ Lecture de `attempts.jsonl` et `truth/` → `MetricSet` (Wilson, κ) → Jinja2 
 
 ### DF-05 — Tentative baseline (F-12)
 Pas de LLM : sur un échec `ASSERTION` au format JUnit `expected: <X> but was: <Y>`, remplacer le littéral X par Y dans la ligne d'assertion en échec (verdict implicite OBSOLETE_TEST). Si l'échec est une erreur de compilation ou une exception → `PATCH_FAILED` → FAILED. Puis étapes 6 à 8 de DF-01.
+
+### DF-06 — Tentative multi-agents (F-18, ADR-13)
+1. Étapes 1 à 3 de DF-01 (contexte public identique à celui de l'appel unique).
+2. **Diagnostiqueur** (`ma/v1.diag`) : contexte → `Diagnosis` (verdict, confiance, justification). Verdict UNSURE → arrêt, tentative ABSTAINED sans critique.
+3. **Réparateur** (`ma/v1.repair`) : contexte + diagnostic (+ motifs de la critique aux tours suivants) → brouillon (modifications conformes au verdict).
+4. **Critique** (`ma/v1.critic`) : contexte + diagnostic + brouillon → `CriticReview`. ACCEPT → fin. REVISE → retour à 3 (au plus 2 révisions). REJECT_VERDICT → retour à 2 avec les motifs (une fois), puis 3.
+5. Budget épuisé (7 appels d'agents ou 2 révisions) sans ACCEPT → `critic_rejected` : verdict final UNSURE, signal CRITIC_REJECTED (FM-17).
+6. Le fil LLM pousse dans la file le premier brouillon et le dernier brouillon (s'il diffère). Chaque brouillon est validé sur une copie fraîche par les étapes 6 et 7 de DF-01, puis la table de décision du Schéma §8 donne son issue.
+7. Le processus principal assemble la tentative (issue finale selon ABSTAIN_ON_REJECT, `drafts`, `agent_trace`) et l'écrit (étape 8 de DF-01).
+
+
+**Budget** : LLM ≈ 23 s, Maven ≈ 51 s, reste ≈ 3 s, soit ≈ 77 s en moyenne ; p95 ≈ 301 s ≤ 360 s (NFR-11).
 
 ## 6. Cache
 
@@ -137,6 +159,8 @@ La file bornée bloque le fil LLM quand les workers sont saturés. Ollama traite
 | FM-14 | Windows | Chemin trop long / fichier verrouillé | `OSError` | Répertoires courts `%TEMP%\tm` ; suppression retentée 3 fois ; à défaut, avertissement | Avertissement dans S-06 |
 | FM-15 | context | Fuite de la vérité terrain dans le prompt | import-linter + `test_no_leak` | Bloque la tâche | Aucun (détecté avant exécution) |
 | FM-16 | LLM | Non-déterminisme à température 0 | divergence live vs live | Cache + rejeu ; non garanti en live, documenté | Note dans S-11 |
+| FM-17 | repair (`MULTI_AGENT`) | La boucle ne converge pas : la critique n'accepte aucun brouillon avant la fin du budget | compteurs `agent_calls`, `revisions` | Arrêt borné ; verdict UNSURE + CRITIC_REJECTED ; le dernier brouillon reste validé (politique SUBMIT_ON_REJECT) | Badge « Rejeté par la critique » dans S-12 ; compteur dans ST-07 |
+| FM-19 | LLM | Modèle pas entièrement sur le GPU (VRAM prise par une autre application, modèle trop gros) | `GET /api/ps` : `size_vram < size` après le premier appel ; `doctor` | `GpuRequired`, exécution ABORTED, aucune tentative sur CPU ; `--resume` après correction (ADR-15, NFR-12) |
 
 ## 12. Reprise après sinistre
 
@@ -151,6 +175,8 @@ Progression (S-06) : cas, tentative, ETA, compteurs par issue. `pipeline.log` ; 
 | Test | Vérifie | Tâche |
 |---|---|---|
 | Chronométrage live sur 32 cas | NFR-01, hypothèses §3 | T5.4 |
+| Chronométrage de la config `agents` | NFR-11, DF-06 | T4.11 |
+| `FakeLlmClient` scripté par rôle : critique qui refuse toujours, retour au diagnostiqueur | FM-17, bornes de DF-06 | T4.10 |
 | Chronométrage du rejeu `reference` en clone propre | NFR-02 | T5.5, T6.3 |
 | Double rejeu, `diff` de `metrics.json` | NFR-03 | T5.6 |
 | Ollama arrêté pendant l'exécution puis `--resume` | FM-01, FM-12, NFR-10 | T5.3 |
@@ -168,6 +194,8 @@ Progression (S-06) : cas, tentative, ETA, compteurs par issue. `pipeline.log` ; 
 
 - Validation complète (oracles + sentinelles) à chaque tentative plutôt qu'uniquement pour les plausibles ? → **Uniquement si plausible** (gain ≈ 30 % de temps ; non plausible = issue déjà déterminée).
 - Exécution initiale partagée entre tentatives : suppose que `after` est déterministe (pas de tests instables : hors périmètre).
+- Valider seulement le premier et le dernier brouillon `MULTI_AGENT`, pas les brouillons intermédiaires : mesure l'effet net de la critique pour ≈ 51 s de Maven au lieu de ≈ 80 s ; l'effet tour par tour n'est pas mesuré.
+- Critique statique plutôt qu'avec exécution des tests visibles (ADR-13) : moins chère, mais la critique ne sait pas si le brouillon compile.
 
 ## 17. Hypothèses
 

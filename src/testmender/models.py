@@ -408,7 +408,7 @@ class MultiAgentConfig(Strict):
 
 
 class RunConfig(Strict):
-    models: list[str] = ["qwen2.5-coder:7b-instruct-q4_K_M"]
+    models: list[str] = ["qwen2.5-coder:3b-instruct-q4_K_M"]
     variants: list[str] = ["fs/v1"]
     strategies: list[Strategy] = [Strategy.LLM, Strategy.BASELINE]
     multi_agent: "MultiAgentConfig" = Field(default_factory=lambda: MultiAgentConfig())
@@ -416,6 +416,7 @@ class RunConfig(Strict):
     temperature: float = 0.0
     seed: int = 42
     num_ctx: int = 8192
+    require_gpu: bool = True
     context_budget_tokens: int = 6000
     include_commit_message: list[bool] = [True]
     workers: int = Field(default=4, ge=1)

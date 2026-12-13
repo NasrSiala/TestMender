@@ -12,7 +12,7 @@ Chaque entrée dit ce qui a changé, pourquoi, et l'effet observé. Les exemples
 
 - **Changement :** deux exemples hors benchmark (renommage de méthode, opérateur arithmétique faux).
 - **Raison :** un 7B suit mieux un format qu'il a vu une fois.
-- **Effet :** non mesuré en live. Les tests vérifient que le gabarit se rend sur un contexte public.
+- **Effet :** live `R-20261213-181258-090664` sur `qwen2.5-coder:3b` : TRC 1/32, TFR-M 0, TFR-W 0 ; JSON 32/32. Les tests vérifient que le gabarit se rend sur un contexte public.
 
 ## cot/v1 — 2026-12-06
 

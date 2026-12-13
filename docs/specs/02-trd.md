@@ -4,9 +4,9 @@
 |---|---|
 | Propriétaire | Binôme [TBD: Q-06] |
 | Statut | Validé |
-| Version | v1.0.0 |
-| Dernière mise à jour | 2026-10-26 |
-| Version de la suite | v1.0.0 |
+| Version | v1.3.0 |
+| Dernière mise à jour | 2026-12-09 |
+| Version de la suite | v1.3.0 |
 | Documents liés | [PRD](01-prd.md) · [Architecture](03-architecture.md) · [Schéma](04-backend-schema.md) · [System Design](05-system-design.md) · [App Flow](06-app-flow.md) · [Design Brief](07-design-brief.md) · [Plan](08-implementation-plan.md) |
 
 ## 1. Objet et périmètre
@@ -21,7 +21,7 @@ Ce document fixe la pile technique, les plateformes, les cibles non fonctionnell
 | F-02 Benchmark | §7 fichiers, ADR-03, ADR-09 |
 | F-03 Exécution | Maven Surefire XML, NFR-05 |
 | F-04 Contexte | NFR-08 budget de tokens |
-| F-05 LLM | Ollama, qwen2.5-coder:7b, sorties structurées, ADR-02, ADR-04 |
+| F-05 LLM | Ollama sur GPU obligatoire, qwen2.5-coder:3b, sorties structurées, ADR-15, ADR-04 |
 | F-06 Bac à sable | NFR-05, §12 sécurité |
 | F-07 Fausses réparations | ADR-05, PIT (F-14) |
 | F-08 Métriques | NFR-03, §15 tests |
@@ -30,12 +30,13 @@ Ce document fixe la pile technique, les plateformes, les cibles non fonctionnell
 | F-16 Rejeu | ADR-08, NFR-02, NFR-03 |
 | F-17 Démo | NFR-02, NFR-09 |
 | F-11–F-15 | Config `variants`, `reps`, `models`, `pit` |
+| F-18 Multi-agents | Config `strategies: [MULTI_AGENT]`, `multi_agent` ; orchestration en Python simple, sans framework d'agents (ADR-13) ; NFR-04, NFR-11 |
 
 ## 3. Plateformes
 
 | Plateforme | Niveau |
 |---|---|
-| Windows 11 (machine de référence, GPU NVIDIA ≥ 8 Go) | Supportée, mode live + rejeu |
+| Windows 11 (machine de référence, GPU NVIDIA RTX 2050, 4 Go) | Supportée, mode live (modèle sur GPU) + rejeu |
 | Linux (Ubuntu 22.04+) | Supportée, mode rejeu ; live si Ollama installé |
 | macOS | Au mieux, non testé |
 
@@ -51,7 +52,8 @@ Ce document fixe la pile technique, les plateformes, les cibles non fonctionnell
 | Manifestes | PyYAML | 6+ | ADR-03 |
 | Tests du pipeline | pytest, pytest-cov | 8+ | — |
 | Qualité | ruff, import-linter | — | ADR-09 |
-| LLM | Ollama, modèle `qwen2.5-coder:7b-instruct-q4_K_M` | Ollama ≥ 0.5 (sorties structurées) | ADR-02 |
+| Orchestration multi-agents (F-18) | Boucle Python dans `testmender.repair` ; aucune bibliothèque d'agents (LangGraph, AutoGen, CrewAI exclues) | — | ADR-13 |
+| LLM | Ollama, modèle `qwen2.5-coder:3b-instruct-q4_K_M` (second modèle F-15 : `llama3.2:3b-instruct-q4_K_M`), `num_gpu` = 999 | Ollama ≥ 0.5 (sorties structurées, `/api/ps`) | ADR-15 (remplace ADR-02) |
 | SUT | Java 21 (Temurin), JUnit 5.11, Maven Wrapper 3.9 | — | ADR-07 |
 | Rapports de tests | Maven Surefire 3.x (XML) | — | ADR-07 |
 | Mutation | PIT 1.17 + pitest-junit5-plugin | — | F-14 |
@@ -76,7 +78,7 @@ La version de base (`baseline`) passe 100 % de ses tests. Chaque cas du benchmar
 
 ## 6. Résumé d'architecture
 
-Pipeline en étapes : *matérialisation du cas → exécution des tests → contexte → stratégie de réparation (LLM ou baseline) → application en bac à sable → oracle → métriques → rapport*. Composants, interfaces et ADR : voir [Architecture](03-architecture.md).
+Pipeline en étapes : *matérialisation du cas → exécution des tests → contexte → stratégie de réparation (LLM, baseline ou multi-agents) → application en bac à sable → oracle → métriques → rapport*. Composants, interfaces et ADR : voir [Architecture](03-architecture.md).
 
 ## 7. Résumé du modèle de données
 
@@ -133,7 +135,7 @@ Sans objet (pas de données personnelles, pas de production). Licence des modèl
 
 | ID | Exigence | Cible | Conditions de mesure | Preuve |
 |---|---|---|---|---|
-| NFR-01 | Durée d'une tentative live (hors PIT) | p95 ≤ 180 s | Machine de référence, config `reference`, 32 cas | System Design DF-01 ; T5.4 |
+| NFR-01 | Durée d'une tentative live (hors PIT), stratégies `LLM` et `BASELINE` | p95 ≤ 180 s | Machine de référence, config `reference`, 32 cas | System Design DF-01 ; T5.4 |
 | NFR-02 | Démo en rejeu | Rapport depuis les résultats versionnés ≤ 1 min ; ré-validation complète de la config `reference` ≤ 15 min | 4 workers, 16 Go RAM, SSD | DF-02, DF-04 ; T5.5, T6.3 |
 | NFR-03 | Déterminisme du rejeu | `metrics.json` identique octet pour octet à la référence | Même commit du pipeline | DF-02 ; T5.6 |
 | NFR-04 | Journalisation des prompts | 100 % des appels LLM (y compris relances et cache) dans `prompts.jsonl` | Toute exécution | DF-01 ; T3.6 |
@@ -143,6 +145,8 @@ Sans objet (pas de données personnelles, pas de production). Licence des modèl
 | NFR-08 | Budget de contexte | Prompt ≤ 6 000 tokens ; `num_ctx` = 8 192 | Toute tentative | DF-01, FM-06 ; T3.4 |
 | NFR-09 | Portabilité | Démo OK sous Windows 11 et Ubuntu 22.04 | Clone propre | T6.3 |
 | NFR-10 | Reprise | Perte ≤ 1 tentative après un arrêt brutal (RPO) ; reprise par `--resume` | Arrêt forcé pendant une exécution | FM-12 ; T5.3 |
+| NFR-11 | Durée d'une tentative live `MULTI_AGENT` (hors PIT) | p95 ≤ 360 s ; ≤ 7 appels d'agents par tentative | Machine de référence, config `agents`, 32 cas | System Design DF-06 ; T4.11 |
+| NFR-12 | Exécution sur GPU | 100 % du modèle en mémoire GPU (`size_vram` = `size` dans `GET /api/ps`) pour toute tentative live ; sinon arrêt (exécution ABORTED), jamais de repli CPU | Toute exécution live | ADR-15, FM-19 ; T7.1, T7.2 |
 
 Disponibilité et RTO : sans objet (outil local, pas de service).
 
@@ -178,9 +182,10 @@ JDK 21, Git ≥ 2.40, Python ≥ 3.10, Ollama ≥ 0.5 (mode live uniquement), ~2
 
 | Poste | Estimation |
 |---|---|
-| API | 0 € (modèle local) |
-| Calcul GPU, expérience complète | ≈ 3 h (System Design §5) ; ≈ 0,4 kWh |
 | Équivalent cloud | calculé dans le rapport à partir des tokens et d'un prix par million de tokens paramétrable (indicatif) |
+| Calcul GPU, expérience complète | ≈ 3 h (System Design §5) ; ≈ 0,4 kWh |
+| Calcul local | Maven seulement ; plus de GPU requis |
+| API | 0 € (modèle local) |
 | Temps humain | dominé par la création des cas (≈ 30–45 min par cas, soit ~20 h pour 32 cas) |
 
 ## 20. Décisions de pile
@@ -190,7 +195,7 @@ ADR-01 (Python), ADR-02 (Ollama/Qwen), ADR-03 (cas en patchs), ADR-04 (format de
 ## 21. Hypothèses
 
 - Le portable de référence a ≥ 16 Go de RAM [TBD: Q-09] ; sinon `workers: 2` (NFR-02 à re-mesurer).
-- Ollama ≥ 0.5 respecte le paramètre `format` (JSON Schema) avec qwen2.5-coder:7b.
+- Ollama ≥ 0.5 respecte le paramètre `format` (JSON Schema) avec qwen2.5-coder:3b, et `GET /api/ps` donne `size` et `size_vram` du modèle chargé.
 
 ## 22. Risques
 

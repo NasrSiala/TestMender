@@ -1,6 +1,6 @@
 # After Action Reviews — TestMender
 
-Version de la suite : v1.1.0
+Version de la suite : v1.2.0
 
 Règle : un AAR à chaque point de contrôle de jalon (M1–M6), après une exécution de référence, un incident ou une synchronisation touchant ≥ 3 documents. Le jalon n'est pas approuvé sans son AAR. On commence toujours par les actions ouvertes de l'AAR précédent ; une action ouverte sur deux AAR est remontée à l'utilisateur.
 
@@ -8,8 +8,14 @@ Règle : un AAR à chaque point de contrôle de jalon (M1–M6), après une exé
 
 | ID | Action | Responsable | Échéance | Atterrit dans | Statut |
 |---|---|---|---|---|---|
-| A-01.1 | Avant de lancer T4.10, vérifier sur 3 cas que la critique produit des `CriticReview` valides avec qwen2.5-coder:7b (taux INVALID_OUTPUT) | B | 2026-11-22 | T4.10, PROGRESS.md | open — remontée (pas de modèle live) |
+| A-01.1 | Avant de lancer T4.10, vérifier sur 3 cas que la critique produit des `CriticReview` valides avec qwen2.5-coder:7b (taux INVALID_OUTPUT) | B | 2026-11-22 | T4.10, PROGRESS.md | open — vaut maintenant pour le 3B (pas de run `MULTI_AGENT` live) |
 | A-01.2 | À l'AAR de M4, décider de garder ou couper F-18 selon l'avancement de T4.1–T4.5 | A + B | 2026-11-25 | Plan §2, AAR-04 | faite → D-06 (gardée dans le code) |
+| A-02.1 | Envoyer `docs/sut-proposal.md` et consigner la réponse (Q-03) | A | dès que l'adresse est connue | review.md | faite → D-10 |
+| A-03.1 | Relecture humaine des étiquettes avant de figer une exécution live | A + B | avant la démo notée | truth.yaml | faite → D-11 |
+| A-04.1 | Exécution live `reference` et durées dans PROGRESS | B | avant la soutenance | results/runs | faite → `R-20261213-181258-090664` |
+| A-08.1 | Vérifier avec `tmender doctor` les modèles et le quota du compte AgentRouter ; trancher Q-10 | B | avant T7.3 | review.md Q-10, PROGRESS.md | close — sans objet (D-09) |
+| A-08.2 | SP-3 : 5 prompts réels, conformité de `response_format`, latence, effet de `seed` | B | avant T7.3 | T7.2, System Design §3 | faite — 32 appels live, JSON 32/32 |
+| A-09.1 | T6.3 : clone propre + rejeu + temps NFR-02 | A + B | avant le tag | PROGRESS.md | open |
 
 ## AAR-01 — Synchronisation F-18 (multi-agents) — 2026-11-11
 **Périmètre :** changement de spécification touchant les 8 documents (règle : AAR après une synchronisation de ≥ 3 documents). Aucun code construit.  **Participants :** utilisateur, agent de spécification
@@ -62,7 +68,7 @@ Règle : un AAR à chaque point de contrôle de jalon (M1–M6), après une exé
 **Actions**
 | ID | Action | Responsable | Échéance | Atterrit dans | Statut |
 |---|---|---|---|---|---|
-| A-02.1 | Envoyer `docs/sut-proposal.md` et consigner la réponse (Q-03) | A | dès que l'adresse est connue | review.md | open |
+| A-02.1 | Envoyer `docs/sut-proposal.md` et consigner la réponse (Q-03) | A | dès que l'adresse est connue | review.md | faite → D-10 |
 
 ## AAR-03 — M2 Données et benchmark — 2026-12-06
 **Périmètre :** M2 (T2.1–T2.9)  **Participants :** implémentation
@@ -85,7 +91,7 @@ Règle : un AAR à chaque point de contrôle de jalon (M1–M6), après une exé
 **Actions**
 | ID | Action | Responsable | Échéance | Atterrit dans | Statut |
 |---|---|---|---|---|---|
-| A-03.1 | Relecture humaine des étiquettes avant de figer une exécution live | A + B | avant la démo notée | truth.yaml | open |
+| A-03.1 | Relecture humaine des étiquettes avant de figer une exécution live | A + B | avant la démo notée | truth.yaml | faite → D-11 |
 
 ## AAR-04 — M3 Parcours principal — 2026-12-06
 **Périmètre :** M3 (T3.1–T3.11)  **Participants :** implémentation
@@ -108,7 +114,7 @@ Règle : un AAR à chaque point de contrôle de jalon (M1–M6), après une exé
 **Actions**
 | ID | Action | Responsable | Échéance | Atterrit dans | Statut |
 |---|---|---|---|---|---|
-| A-04.1 | Exécution live `reference` et durées dans PROGRESS | B | avant la soutenance | results/runs | open |
+| A-04.1 | Exécution live `reference` et durées dans PROGRESS | B | avant la soutenance | results/runs | faite → `R-20261213-181258-090664` |
 
 ## AAR-05 — M4 Fonctions secondaires — 2026-12-06
 **Périmètre :** M4 (T4.1–T4.11)  **Participants :** implémentation
@@ -156,7 +162,7 @@ Règle : un AAR à chaque point de contrôle de jalon (M1–M6), après une exé
 **Actions**
 | ID | Action | Responsable | Échéance | Atterrit dans | Statut |
 |---|---|---|---|---|---|
-| A-06.1 | Figer l'exécution de référence seulement après un live ou un rejeu complet | B | avant M6 noté | results/runs | open |
+| A-06.1 | Figer l'exécution de référence seulement après un live ou un rejeu complet | B | avant M6 noté | results/runs | open — live existe, pas encore versionné dans git |
 
 ## AAR-07 — M6 Livraison — 2026-12-06
 **Périmètre :** M6 (T6.1–T6.6)  **Participants :** implémentation
@@ -181,6 +187,65 @@ Règle : un AAR à chaque point de contrôle de jalon (M1–M6), après une exé
 |---|---|---|---|---|---|
 | A-07.1 | Clone propre Windows et WSL, puis tag seulement après accord | A + B | soutenance | — | open |
 
+
+## AAR-08 — Synchronisation D-07 (API AgentRouter) — 2026-12-09
+**Périmètre :** changement de pile touchant les 8 documents et le code (règle : AAR après une synchronisation de ≥ 3 documents).  **Participants :** utilisateur, agent
+**Actions précédentes :** A-01.1 ouverte depuis AAR-01, remontée à l'utilisateur (elle visait qwen2.5-coder ; elle vaut maintenant pour `gpt-6.2-sol`). A-02.1, A-03.1, A-05.1, A-06.1, A-07.1 ouvertes. A-04.1 remplacée par T7.3.
+
+| | Prévu | Réel | Preuve |
+|---|---|---|---|
+| Modèle | Ollama local, `qwen2.5-coder:7b` (D-04, ADR-02) | API AgentRouter, `gpt-6.2-sol` (D-07, ADR-14) | review.md D-07 |
+| Réseau | aucun appel hors `localhost:11434` | appels vers `api_base_url` en live ; aucun en rejeu | TRD NFR-06 |
+| Secret | aucun | clé dans `TESTMENDER_API_KEY`, absente du cache et du journal | `tests/test_api_client.py` |
+| Code | `OllamaClient` | `ApiClient` ; 35 tests passent | PROGRESS.md 2026-12-09 |
+
+**Pourquoi l'écart**
+- Le choix « 100 % local » venait d'une contrainte matérielle (D-04) ; aucune exécution live n'a eu lieu avec Ollama, et l'utilisateur a préféré une API. (Décision produit, pas une erreur de document.)
+- Le hors-périmètre du PRD interdisait les API cloud : la demande devait passer par le PRD avant le code (I-17).
+
+**À garder**
+- L'interface `LlmClient` (IF-06) : changer de fournisseur n'a touché ni `repair`, ni le cache, ni le rejeu, ni les règles de dépendance.
+
+**À changer**
+- Les chiffres de latence sont de nouveau des hypothèses : les mesurer avant de les citer (T7.2).
+
+**Actions**
+
+| ID | Action | Responsable | Échéance | Atterrit dans | Statut |
+|---|---|---|---|---|---|
+| A-08.1 | Vérifier avec `tmender doctor` les modèles et le quota du compte AgentRouter ; trancher Q-10 | B | avant T7.3 | review.md Q-10, PROGRESS.md | close — sans objet (D-09) |
+| A-08.2 | SP-3 : 5 prompts réels, conformité de `response_format`, latence, effet de `seed` | B | avant T7.3 | T7.2, System Design §3 | faite — 32 appels live (AAR-09) |
+
+## AAR-09 — Exécution de référence live (T7.3) — 2026-12-13
+**Périmètre :** T7.3, Q-03, démo locale T6.2  **Participants :** utilisateur (run), agent (docs)
+**Actions précédentes :** A-02.1, A-03.1 et A-04.1 closes ; A-05.1, A-06.1, A-07.1, A-01.1 restent ouvertes.
+
+| | Prévu | Réel | Preuve |
+|---|---|---|---|
+| Q-03 | validation enseignant | ShopCart validé | review.md D-10 |
+| A-03.1 | relecture des 32 étiquettes | validées, `truth.yaml` inchangé | review.md D-11 |
+| Live `reference` | COMPLETED, cache, durées | `R-20261213-181258-090664`, 64 tentatives, 14 min 22 s | `run.json`, `metrics.csv`, PROGRESS.md |
+| JSON / latence | T7.2, 5 prompts | 32/32 `parsed_ok` ; moyenne 7,3 s, p95 19,0 s | `prompts.jsonl` |
+| Démo | `scripts/demo.ps1` | OK en rejeu **sur le dépôt de travail** | terminal 2026-12-13 |
+| T6.3 | clone propre Win + WSL | non fait | A-07.1 |
+| Cache git | run + `llm_cache` versionnés | encore dans `.gitignore` | A-06.1 |
+
+**Pourquoi l'écart**
+- La démo locale n'est pas une reproduction en clone propre (NFR-09).
+- Mistral (D-08) n'est pas le fournisseur de cette exécution : D-09 (Ollama 3B) s'applique.
+
+**À garder**
+- Séparer TRC/TFR du bras LLM et de la baseline : l'agrégat CLI (TFR-M 2/18) est porté par la baseline.
+
+**À changer**
+- Copier ou versionner `results/llm_cache` avant T6.3.
+- Ne pas taguer `v1.0.0` avant A-07.1.
+
+**Actions**
+
+| ID | Action | Responsable | Échéance | Atterrit dans | Statut |
+|---|---|---|---|---|---|
+| A-09.1 | T6.3 : clone propre + rejeu + temps NFR-02 | A + B | avant le tag | PROGRESS.md | open |
 
 ## Modèle
 

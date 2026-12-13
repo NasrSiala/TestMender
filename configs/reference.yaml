@@ -1,5 +1,5 @@
 models:
-  - qwen2.5-coder:7b-instruct-q4_K_M
+  - qwen2.5-coder:3b-instruct-q4_K_M
 variants:
   - fs/v1
 strategies:
@@ -12,3 +12,4 @@ workers: 4
 cases: all
 price_per_million_tokens: 0.15
 gpu_watts: 120
+require_gpu: true

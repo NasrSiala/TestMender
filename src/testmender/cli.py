@@ -14,9 +14,11 @@ from testmender.doctor import check
 from testmender.llm.client import (
     CachedClient,
     CacheMiss,
+    GpuRequired,
     LlmUnavailable,
     ModelMissing,
     OllamaClient,
+    OllamaRejected,
     ReplayClient,
 )
 from testmender.metrics import annotation_pairs, compute, kappa, load_annotations
@@ -34,7 +36,7 @@ app.add_typer(case_app, name="case")
 app.add_typer(journal_app, name="journal")
 app.add_typer(annotate_app, name="annotate")
 
-DEFAULT_MODEL = "qwen2.5-coder:7b-instruct-q4_K_M"
+DEFAULT_MODEL = "qwen2.5-coder:3b-instruct-q4_K_M"
 
 
 def _root(path: Path | None) -> Path:
@@ -55,7 +57,7 @@ def doctor(
     prefetch: bool = typer.Option(False, "--prefetch"),
     root: Path | None = typer.Option(None, "--root"),
 ) -> None:
-    """Vérifie Java, Git, Python, Ollama, le modèle et l'espace disque."""
+    """Vérifie Java, Git, Python, Ollama, le modèle, le GPU et l'espace disque."""
     base = _root(root)
     results = check(mode, root=base, prefetch=prefetch, models=[DEFAULT_MODEL] if mode == "live" else [])
     failed = False
@@ -188,12 +190,14 @@ def run(
     results = base / "results" / "runs"
     cache = base / "results" / "llm_cache"
     price, watts = _cost_from_config(config if config.is_absolute() else base / config)
+    resume_hint = f"`tmender run --config {config.as_posix()} --resume <run-id>` (dernier dossier de results/runs)"
     try:
         if replay:
             client = ReplayClient(cache)
             mode = "REPLAY"
         else:
-            client = CachedClient(OllamaClient(timeout_s=loaded.llm_timeout_s), cache, _clock)
+            inner = OllamaClient(timeout_s=loaded.llm_timeout_s, require_gpu=loaded.require_gpu)
+            client = CachedClient(inner, cache, _clock)
             mode = "LIVE"
         resume_path = results / resume if resume else None
         finished = execute(
@@ -218,14 +222,23 @@ def run(
     except ModelMissing as exc:
         _say(f"Le modèle {exc.model} n'est pas installé. → `ollama pull {exc.model}`")
         raise typer.Exit(3) from exc
+    except GpuRequired as exc:
+        _say(
+            f"Exécution interrompue : {exc}. Le modèle doit tourner entièrement sur le GPU (ADR-15). "
+            f"→ Fermez les applications qui utilisent le GPU ou réduisez `num_ctx`, puis {resume_hint}."
+        )
+        raise typer.Exit(3) from exc
+    except OllamaRejected as exc:
+        _say(f"Exécution interrompue : {exc}. → Corrigez la requête, puis {resume_hint}.")
+        raise typer.Exit(3) from exc
     except LlmUnavailable as exc:
         _say(
             "Ollama ne répond pas sur http://localhost:11434 (3 essais). "
-            f"Exécution interrompue. → Lancez `ollama serve`, puis `tmender run --resume`. {exc}"
+            f"Exécution interrompue. → Lancez `ollama serve`, puis {resume_hint}. {exc}"
         )
         raise typer.Exit(3) from exc
     except KeyboardInterrupt as exc:
-        _say("Exécution interrompue. → `tmender run --resume`")
+        _say(f"Exécution interrompue. → {resume_hint}")
         raise typer.Exit(130) from exc
     report = write_outputs(results / finished.run_id, base, price_per_million=price, gpu_watts=watts)
     summary = [item for item in compute(results / finished.run_id, base) if item.rep is None and item.policy is None]

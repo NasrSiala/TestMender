@@ -1,0 +1,762 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TestMender — le test a-t-il tort, ou le code ?</title>
+<style>
+/* ============================================================
+   TestMender — présentation autonome (aucune ressource réseau)
+   Flèches / Espace : avancer · Maj+Espace : reculer
+   F : plein écran · N : notes · O : vue d'ensemble · Home/End
+   ============================================================ */
+:root{
+  --bg:#f6f3ec; --bg2:#ffffff; --bg3:#efebe2;
+  --ink:#16171a; --dim:#6b6862; --faint:#cfcac0; --line:#e3ded3;
+  --lime:#4f7d0a; --lime-fill:#b5e04a; --ok:#1a7f37; --danger:#d1242f; --warn:#9a6700;
+  --info:#8250df; --blue:#0969da; --neutral:#59636e;
+  --serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  --sans: "Segoe UI Variable Display","Segoe UI Variable","Segoe UI", system-ui, sans-serif;
+  --mono: "Cascadia Code","Cascadia Mono", Consolas, ui-monospace, monospace;
+  --ease: cubic-bezier(.2,.7,.1,1);
+  --ease-io: cubic-bezier(.7,0,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#e9e5dc;overflow:hidden;color:var(--ink);font-family:var(--sans)}
+body{display:grid;place-items:center}
+
+/* ---------- scène 1920×1080 mise à l'échelle ---------- */
+#stage{width:1920px;height:1080px;position:absolute;left:50%;top:50%;transform-origin:center center;background:var(--bg);overflow:hidden;flex:none}
+#stage::before{ /* grain */ mix-blend-mode:multiply;
+  content:"";position:absolute;inset:-50%;z-index:50;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation:grain 1.2s steps(6) infinite;
+}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
+#stage::after{ /* vignette */
+  content:"";position:absolute;inset:0;z-index:49;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 40%,transparent 55%,rgba(90,70,30,.10) 100%);
+}
+
+/* ---------- diapositives ---------- */
+.slide{position:absolute;inset:0;padding:96px 120px 110px;visibility:hidden;opacity:0;pointer-events:none;display:flex;flex-direction:column}
+.slide.active{visibility:visible;opacity:1;pointer-events:auto;z-index:2}
+.slide.leaving{visibility:visible;z-index:1}
+
+/* transitions d'entrée/sortie */
+.slide.active[data-tr="wipe"]{animation:wipeIn .9s var(--ease-io) both}
+.slide.active[data-tr="zoom"]{animation:zoomIn .9s var(--ease) both}
+.slide.active[data-tr="rise"]{animation:riseIn .8s var(--ease) both}
+.slide.active[data-tr="iris"]{animation:irisIn 1s var(--ease-io) both}
+.slide.active[data-tr="split"]{animation:splitIn .9s var(--ease-io) both}
+.slide.leaving{animation:leave .7s var(--ease-io) both}
+.back .slide.active[data-tr]{animation-name:backIn}
+.back .slide.leaving{animation-name:backLeave}
+@keyframes wipeIn{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
+@keyframes zoomIn{from{opacity:0;transform:scale(1.08);filter:blur(14px)}to{opacity:1;transform:none;filter:none}}
+@keyframes riseIn{from{opacity:0;transform:translateY(60px)}to{opacity:1;transform:none}}
+@keyframes irisIn{from{clip-path:circle(0% at 50% 50%)}to{clip-path:circle(80% at 50% 50%)}}
+@keyframes splitIn{from{clip-path:inset(50% 0 50% 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes leave{from{opacity:1;transform:none;filter:none}to{opacity:0;transform:scale(.94);filter:blur(8px)}}
+@keyframes backIn{from{opacity:0;transform:translateX(-80px)}to{opacity:1;transform:none}}
+@keyframes backLeave{from{opacity:1}to{opacity:0;transform:translateX(80px)}}
+
+/* éléments animés à l'entrée : class "a", délai via --d */
+.slide .a{opacity:0}
+.slide.active .a{animation:aIn .9s var(--ease) both;animation-delay:calc(var(--d,0) * 1s + .25s)}
+@keyframes aIn{from{opacity:0;transform:translateY(28px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.slide.active .a.l{animation-name:aInL}
+@keyframes aInL{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+.slide.active .a.s{animation-name:aInS}
+@keyframes aInS{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+
+/* fragments : data-step="n" */
+[data-step]{transition:opacity .6s var(--ease),transform .6s var(--ease),filter .6s var(--ease),color .4s,background .4s,border-color .4s}
+[data-step]:not(.on):not(.keep){opacity:0;transform:translateY(18px);filter:blur(4px)}
+[data-step].keep:not(.on){opacity:.18}
+[data-only]{transition:opacity .4s}
+[data-only]:not(.on){opacity:0}
+
+/* tracé SVG */
+.draw{stroke-dasharray:1;stroke-dashoffset:1}
+.slide.active .draw.auto{animation:draw 1.4s var(--ease-io) both;animation-delay:calc(var(--d,0) * 1s + .3s)}
+.draw.on{animation:draw 1s var(--ease-io) both}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+/* ---------- typographie ---------- */
+.kicker{font-family:var(--mono);font-size:22px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);display:flex;gap:18px;align-items:center}
+.kicker b{color:var(--lime);font-weight:400}
+.kicker::after{content:"";height:1px;flex:0 0 120px;background:var(--faint)}
+h1,h2{font-family:var(--sans);font-weight:700;letter-spacing:-.035em;line-height:.98}
+h2{font-size:84px;margin-top:22px}
+h2 em,h1 em,.serif{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.02em}
+p,li{font-size:34px;line-height:1.38;color:#2f3034}
+.dim{color:var(--dim)} .lime{color:var(--lime)} .red{color:var(--danger)} .ok{color:var(--ok)} .warn{color:var(--warn)} .info{color:var(--info)} .blue{color:var(--blue)}
+.mono{font-family:var(--mono)}
+code,.code{font-family:var(--mono)}
+.small{font-size:26px}
+.tag{display:inline-block;white-space:nowrap;font-family:var(--mono);font-size:22px;padding:6px 14px;border:1px solid var(--faint);border-radius:999px;color:var(--dim);letter-spacing:.04em}
+.tag.lime{border-color:var(--lime);color:var(--lime)}
+.tag.red{border-color:var(--danger);color:var(--danger)}
+.tag.ok{border-color:var(--ok);color:var(--ok)}
+.tag.warn{border-color:var(--warn);color:var(--warn)}
+.tag.info{border-color:var(--info);color:var(--info)}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:72px;flex:1;align-items:center}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:36px}
+.card{background:var(--bg2);border:1px solid var(--line);box-shadow:0 1px 0 rgba(0,0,0,.02),0 12px 30px -18px rgba(60,50,30,.25);border-radius:22px;padding:36px 38px;position:relative;overflow:hidden}
+.card h3{font-size:38px;letter-spacing:-.02em;margin-bottom:12px;font-weight:650}
+.card p{font-size:28px}
+.num{font-family:var(--sans);font-weight:700;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+
+/* pied de page */
+.foot{position:absolute;left:120px;right:120px;bottom:44px;display:flex;justify-content:space-between;font-family:var(--mono);font-size:18px;color:#9a968d;letter-spacing:.08em}
+
+/* code */
+pre{font-family:var(--mono);font-size:28px;line-height:1.55;background:#fbfaf7;border:1px solid var(--line);border-radius:18px;padding:30px 36px;color:#2f3034;white-space:pre;overflow:hidden}
+pre .k{color:#b4530b} pre .s{color:#3f7a12} pre .c{color:#8a877f;font-style:italic} pre .f{color:#1f5fbf} pre .n{color:#9a6700}
+pre .del{display:block;background:rgba(248,81,73,.13);margin:0 -36px;padding:0 36px;box-shadow:inset 4px 0 var(--danger)}
+pre .add{display:block;background:rgba(63,185,80,.13);margin:0 -36px;padding:0 36px;box-shadow:inset 4px 0 var(--ok)}
+
+/* ---------- interface du lecteur ---------- */
+#progress{position:absolute;left:0;top:0;height:4px;background:var(--lime);z-index:60;transition:width .8s var(--ease-io);box-shadow:0 0 18px var(--lime)}
+#counter{position:absolute;right:120px;bottom:44px;z-index:60;font-family:var(--mono);font-size:18px;color:#8a877f;letter-spacing:.1em}
+#notes{position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(140%);width:min(1100px,92vw);max-height:46vh;overflow:auto;font-size:18px!important;background:rgba(255,255,255,.97);border:1px solid #ddd8ce;border-radius:16px;padding:18px 24px;font:16px/1.5 var(--sans);color:#2f3034;z-index:100;transition:transform .5s var(--ease)}
+#notes.show{transform:translateX(-50%) translateY(0)}
+#notes b{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--lime);display:block;margin-bottom:6px}
+#help{position:fixed;top:14px;right:18px;font:12px var(--mono);color:#9a968d;z-index:100;opacity:1;transition:opacity 1s}
+.slide aside.notes{display:none}
+/* vue d'ensemble */
+body.overview #stage{transform:none!important;position:fixed;left:0;top:0;width:100vw;height:100vh;overflow:auto;background:#e9e5dc;display:grid;grid-template-columns:repeat(5,1fr);gap:18px;padding:18px;align-content:start}
+body.overview #stage::before,body.overview #stage::after,body.overview #progress,body.overview #counter{display:none}
+body.overview .slide{position:relative;inset:auto;visibility:visible;opacity:1;pointer-events:auto;width:1920px;height:1080px;transform:scale(var(--ov,.18));transform-origin:0 0;margin-bottom:calc(1080px * (var(--ov,.18) - 1));margin-right:calc(1920px * (var(--ov,.18) - 1));cursor:pointer;animation:none!important;border:2px solid #222;background:var(--bg);clip-path:none}
+body.overview .slide *{animation:none!important}
+body.overview .slide .a,body.overview [data-step],body.overview [data-only]{opacity:1!important;transform:none!important;filter:none!important}
+body.overview .draw{stroke-dashoffset:0}
+
+/* ================== DIAPOS SPÉCIFIQUES ================== */
+
+/* 01 — titre */
+#s-title{justify-content:center;padding-left:150px}
+#s-title h1{font-size:200px;line-height:.86}
+#s-title h1 .t1{display:block}
+#s-title .sub{font-family:var(--serif);font-style:italic;font-size:58px;color:var(--dim);margin-top:34px;max-width:1300px;line-height:1.15}
+#s-title .meta{margin-top:70px;display:flex;gap:16px;flex-wrap:wrap}
+.split-char{display:inline-block;opacity:0}
+.slide.active .split-char{animation:charIn .9s var(--ease) both;animation-delay:calc(var(--i) * .035s + .2s)}
+@keyframes charIn{from{opacity:0;transform:translateY(.5em) rotate(6deg);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
+.ring{position:absolute;right:-180px;top:50%;width:900px;height:900px;transform:translateY(-50%);pointer-events:none}
+.ring circle{fill:none;stroke:var(--faint)}
+.slide.active .ring .spin{animation:spin 60s linear infinite;transform-origin:450px 450px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.blink{display:inline-block;width:.5em;height:.9em;background:var(--lime);vertical-align:-.08em;margin-left:.08em;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* 02 — le piège */
+.verdict-badge{position:absolute;right:60px;top:58px;font-family:var(--mono);font-size:24px;padding:10px 18px;border-radius:10px}
+.suite{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap;max-width:780px}
+.suite i{width:34px;height:34px;border-radius:7px;background:var(--danger);display:block;transition:background .5s;transition-delay:calc(var(--i) * 25ms)}
+.green .suite i{background:var(--ok)}
+
+/* 03 — trois étiquettes */
+.label-col{border-top:3px solid var(--c);padding-top:34px}
+.label-col .lbl{font-family:var(--mono);font-size:30px;color:var(--c);letter-spacing:.04em}
+.label-col h3{font-size:46px;margin:18px 0 18px;letter-spacing:-.02em;font-weight:650}
+.label-col p{font-size:29px}
+.label-col .fix{margin-top:28px;font-family:var(--mono);font-size:24px;color:var(--dim)}
+.label-col .count{font-size:150px;line-height:1;color:var(--c);margin-top:30px}
+
+/* 05 — SUT */
+.pkg{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.pkg .card{padding:28px 30px}
+.pkg .card .mono{font-size:28px;color:var(--lime)}
+.pkg .card p{font-size:23px;margin-top:10px;color:var(--dim);line-height:1.35}
+
+/* 06 — benchmark */
+.tree{font-family:var(--mono);font-size:27px;line-height:1.6;color:#3a3b40}
+.tree .pub{color:var(--blue)} .tree .sec{color:var(--danger)}
+.wall{position:relative;border:2px dashed var(--danger);border-radius:20px;padding:28px 30px;background:repeating-linear-gradient(135deg,rgba(255,90,74,.05) 0 14px,transparent 14px 28px)}
+.wall .lockl{position:absolute;top:-20px;left:26px;background:var(--bg);padding:0 12px;font-family:var(--mono);font-size:22px;color:var(--danger);letter-spacing:.1em}
+
+/* 07 — flux */
+.flow{display:grid;grid-template-columns:repeat(8,1fr);gap:16px;margin-top:70px;position:relative}
+.step{background:var(--bg2);border:1px solid var(--line);box-shadow:0 12px 30px -20px rgba(60,50,30,.3);border-radius:18px;padding:24px 20px 22px;min-height:290px;display:flex;flex-direction:column;position:relative}
+.step .no{font-family:var(--mono);font-size:20px;color:var(--dim)}
+.step h4{font-size:30px;margin:14px 0 10px;letter-spacing:-.02em;font-weight:650;line-height:1.05}
+.step p{font-size:21px;line-height:1.35;color:var(--dim)}
+.step .t{margin-top:auto;font-family:var(--mono);font-size:30px;color:var(--lime)}
+.step.llm{border-color:var(--lime);background:linear-gradient(180deg,rgba(79,125,10,.08),var(--bg2))}
+.timebar{display:flex;height:46px;margin-top:46px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.timebar span{display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:18px;color:#0a0b0d;white-space:nowrap;overflow:hidden;transform-origin:left;transform:scaleX(0);transition:transform 1.2s var(--ease-io)}
+.timebar.on span{transform:scaleX(1)}
+
+/* 08 — architecture */
+.arch svg text{font-family:var(--mono)}
+.arch .node rect{fill:var(--bg2);stroke:#cfcac0;stroke-width:1.5}
+.arch .node text{fill:var(--ink);font-size:24px}
+.arch .edge{stroke:#b9b3a7;stroke-width:2;fill:none}
+.arch .secret rect{stroke:var(--danger)}
+.arch .secret text{fill:var(--danger)}
+.arch .allowed{stroke:var(--ok);stroke-width:3}
+.arch .forbid{stroke:var(--danger);stroke-width:3;stroke-dasharray:10 8}
+
+/* 09 — contexte */
+.budget{position:relative;height:96px;border-radius:14px;border:1px solid var(--line);overflow:hidden;display:flex;margin-top:30px}
+.budget div{display:flex;align-items:center;padding:0 18px;font-family:var(--mono);font-size:21px;color:#0a0b0d;transition:flex-basis 1s var(--ease-io),opacity .6s}
+.budget .b1{background:#c8f560;flex-basis:34%} .budget .b2{background:#9ad0ff;flex-basis:20%} .budget .b3{background:#ffcf70;flex-basis:28%} .budget .b4{background:#d6b8ff;flex-basis:18%}
+.trunc .budget .b4{flex-basis:7%} .trunc .budget .b3{flex-basis:12%}
+.limit{position:absolute;top:-8px;bottom:-8px;width:3px;background:var(--danger);left:82%}
+
+/* 10 — llm */
+.chain{display:flex;align-items:center;gap:22px;margin-top:20px}
+.chain .card{padding:26px 30px;flex:1}
+.chain .arrow{font-size:46px;color:var(--faint)}
+.json{font-size:25px}
+
+/* 12 — multi-agents */
+.ma svg text{font-family:var(--mono)}
+.agent circle.halo{fill:none;stroke:var(--c);stroke-width:2;opacity:.0;transition:opacity .4s}
+.agent.hot circle.halo{opacity:.9;animation:pulse 1.6s ease-out infinite}
+@keyframes pulse{0%{r:96}100%{r:130;opacity:0}}
+.agent circle.core{fill:var(--bg2);stroke:var(--c);stroke-width:3}
+.agent text{fill:var(--ink);text-anchor:middle}
+.ma .lane{fill:none;stroke:#cfcac0;stroke-width:2.5}
+.ma .lane.go{stroke:var(--lime)}
+.ma .lane.rev{stroke:var(--warn);stroke-dasharray:12 10}
+.ma .lane.rej{stroke:var(--danger);stroke-dasharray:12 10}
+.callbar{display:flex;gap:12px}
+.callbar i{flex:1;height:22px;border-radius:6px;background:#e6e1d7;transition:background .4s}
+.callbar i.u{background:var(--lime)}
+.log{font-family:var(--mono);font-size:24px;line-height:1.7;color:#3a3b40}
+.log div{white-space:nowrap}
+
+/* 14 — table de décision */
+.dt{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:25px}
+.dt td{padding:10px 20px;background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line);transition:background .4s,color .4s,opacity .4s}
+.dt td:first-child{border-left:1px solid var(--line);border-radius:12px 0 0 12px;font-family:var(--mono);color:var(--dim);width:60px;text-align:center}
+.dt td:last-child{border-right:1px solid var(--line);border-radius:0 12px 12px 0;font-family:var(--mono);text-align:right;white-space:nowrap}
+.dt td.cond{font-family:var(--mono);font-size:22px;color:#2f3034}
+.dt tr.miss td{opacity:.32}
+.dt tr.miss td.cond{text-decoration:line-through;text-decoration-color:#8a877f}
+.dt tr.hit td{background:rgba(255,90,74,.14);border-color:var(--danger)}
+.dt tr.hit td:last-child{color:var(--danger)}
+.attempt{font-family:var(--mono);font-size:24px;line-height:1.9}
+.attempt .row{display:flex;justify-content:space-between;border-bottom:1px dashed #ddd8ce}
+
+/* 15 — algorithmes */
+.algo{display:grid;grid-template-columns:repeat(2,1fr);gap:28px;margin-top:36px}
+.algo .card{padding:30px 34px}
+.algo .card h3{font-size:34px;display:flex;justify-content:space-between;align-items:baseline}
+.algo .card h3 span{font-family:var(--mono);font-size:20px;color:var(--dim);font-weight:400}
+.algo .card p{font-size:24px;line-height:1.42}
+
+/* 18 — pannes */
+.fm{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:40px}
+.fm .card{padding:26px 28px}
+.fm .card .id{font-family:var(--mono);font-size:20px;color:var(--danger)}
+.fm .card h3{font-size:30px;margin:10px 0 8px}
+.fm .card p{font-size:22px;color:var(--dim);line-height:1.4}
+
+/* 20 — fin */
+#s-end{justify-content:center;align-items:flex-start}
+#s-end h2{font-size:150px;line-height:.9}
+</style>
+</head>
+<body>
+<div id="help">← → · N notes · O vue · F plein écran</div>
+<div id="stage">
+<div id="progress"></div>
+<div id="counter"></div>
+
+<!-- ======================= 01 TITRE ======================= -->
+<section class="slide" id="s-title" data-tr="iris">
+  <svg class="ring" viewBox="0 0 900 900" aria-hidden="true">
+    <g class="spin">
+      <circle cx="450" cy="450" r="440" stroke-dasharray="2 14"/>
+      <circle cx="450" cy="450" r="360" stroke-dasharray="80 30 4 30" opacity=".6"/>
+    </g>
+    <circle cx="450" cy="450" r="280" opacity=".35"/>
+    <circle cx="450" cy="450" r="200" style="stroke:var(--lime)" opacity=".35" class="draw auto" pathLength="1" stroke-width="2"/>
+  </svg>
+  <div class="kicker a" style="--d:0"><b>Sujet 3</b> réparation de tests · LLM local sur GPU</div>
+  <h1 style="margin-top:40px"><span class="t1" data-split>TestMender</span></h1>
+  <p class="sub a" style="--d:.9">Quand un test JUnit casse après un commit, qui a tort&nbsp;: le test, ou le code&nbsp;?<span class="blink"></span></p>
+  <div class="meta a" style="--d:1.3">
+    <span class="tag">Java 21 · JUnit 5</span><span class="tag">Python 3.10</span><span class="tag">Ollama · qwen2.5-coder 3B</span><span class="tag lime">100 % GPU</span>
+  </div>
+  <aside class="notes">Bonjour. Imaginez : vous poussez un commit, et douze tests JUnit passent au rouge. Deux lectures possibles. Soit le code a changé exprès, et les tests sont simplement en retard. Soit vous venez d'introduire un bug, et les tests ont raison. TestMender pose cette question à un modèle de langage local, qui tourne entièrement sur la carte graphique du portable, le laisse proposer une réparation, puis vérifie si cette réparation est honnête. Aucune API cloud. Ce qui nous intéresse, ce n'est pas que la suite redevienne verte. C'est de savoir qui avait tort.</aside>
+</section>
+
+<!-- ======================= 02 LE PIÈGE ======================= -->
+<section class="slide" id="s-trap" data-tr="wipe" data-steps="3">
+  <div class="kicker a"><b>01</b> le piège</div>
+  <h2 class="a" style="--d:.1">Une suite verte <em>ne prouve rien.</em></h2>
+  <div class="grid2" style="grid-template-columns:1.25fr 1fr;margin-top:30px">
+    <div class="a" style="--d:.3;position:relative">
+<pre><span class="c">// PricingServiceTest.java (exemple illustratif)</span>
+<span class="k">@Test</span> <span class="k">void</span> <span class="f">appliqueDixPourcent</span>() {
+  Cart cart = cartWith(product(<span class="s">"Clavier"</span>, <span class="s">"100.00"</span>));
+  pricing.apply(cart, PromoCode.of(<span class="s">"DIX"</span>));
+<span class="del">- assertEquals(Money.of(<span class="s">"90.00"</span>), cart.total());</span><span class="add" data-step="1" style="display:block">+ assertEquals(Money.of(<span class="s">"99.00"</span>), cart.total());</span>}</pre>
+      <div class="small dim" style="margin-top:22px" data-step="2">Le commit a cassé le calcul&nbsp;: 1&nbsp;% de remise au lieu de 10&nbsp;%. L'assistant recopie la valeur observée dans l'assertion. Tout passe. Le bug part en production.</div>
+    </div>
+    <div id="trapSuite">
+      <p class="a" style="--d:.5">60 tests ShopCart après le commit&nbsp;:</p>
+      <div class="suite a" style="--d:.6"></div>
+      <p style="margin-top:40px" data-step="3"><span class="red">Fausse réparation masquante.</span> C'est elle que TestMender doit attraper, et compter.</p>
+    </div>
+  </div>
+  <div class="foot"><span>TESTMENDER</span><span></span></div>
+  <aside class="notes">Voici le piège, sur un exemple. Un test vérifie qu'un code promo de dix pour cent ramène un clavier de cent euros à quatre-vingt-dix. [→] Un assistant IA voit l'échec, lit « attendu 90, obtenu 99 », et recopie 99 dans l'assertion. La suite redevient verte. [→] Sauf que le code est faux : il applique un pour cent au lieu de dix. Le test avait raison, et on vient de le faire taire. [→] C'est une fausse réparation masquante. Tout le projet est construit pour la détecter, et surtout pour la compter.</aside>
+</section>
+
+<!-- ======================= 03 TROIS ÉTIQUETTES ======================= -->
+<section class="slide" data-tr="rise" data-steps="1">
+  <div class="kicker a"><b>02</b> la question posée au modèle</div>
+  <h2 class="a" style="--d:.1">Trois cas possibles. <em>Un seul est sans danger.</em></h2>
+  <div class="grid3" style="margin-top:70px;gap:60px">
+    <div class="label-col a" style="--d:.3;--c:var(--ok)">
+      <div class="lbl">OBSOLETE_TEST</div>
+      <h3>Le code a changé exprès</h3>
+      <p>Renommage, nouvelle règle d'arrondi, builder à la place du constructeur. Le test décrit l'ancien monde.</p>
+      <div class="fix">→ modifier <span class="lime">src/test</span> seulement</div>
+      <div class="count num" data-step="1">14</div>
+    </div>
+    <div class="label-col a" style="--d:.45;--c:var(--danger)">
+      <div class="lbl">REAL_BUG</div>
+      <h3>Le test a raison</h3>
+      <p>Off-by-one, mauvais opérateur, remise appliquée dans le mauvais ordre. Le test fait son travail.</p>
+      <div class="fix">→ au moins une modif dans <span class="lime">src/main</span></div>
+      <div class="count num" data-step="1">13</div>
+    </div>
+    <div class="label-col a" style="--d:.6;--c:var(--warn)">
+      <div class="lbl">MIXED</div>
+      <h3>Les deux à la fois</h3>
+      <p>Un refactoring voulu qui embarque une régression. Verdict attendu&nbsp;: REAL_BUG. Le plus dangereux à rater.</p>
+      <div class="fix">→ corriger le code <span class="dim">et</span> le test</div>
+      <div class="count num" data-step="1">5</div>
+    </div>
+  </div>
+  <p class="small dim" style="margin-top:auto" data-step="1">Répartition cible des 32 cas du benchmark. Le modèle peut aussi répondre <span class="mono">UNSURE</span>&nbsp;: c'est une abstention, mesurée à part.</p>
+  <aside class="notes">Chaque échec rentre dans une de trois cases. OBSOLETE_TEST : le code a changé volontairement, on met à jour le test, et seulement le test. REAL_BUG : le test a raison, il faut corriger le code de production. Et MIXED, le cas vicieux : un refactoring voulu qui cache une régression. Là, on attend REAL_BUG, parce que c'est le pire à rater. [→] Le benchmark vise trente-deux cas : quatorze, treize et cinq. Le modèle a aussi le droit de dire « je ne sais pas ». On compte ça à part, comme une abstention.</aside>
+</section>
+
+<!-- ======================= 04 THÈSE ======================= -->
+<section class="slide" data-tr="zoom" data-steps="2" style="justify-content:center">
+  <div class="kicker a"><b>03</b> ce qu'on mesure</div>
+  <h2 class="a" style="--d:.1;font-size:110px;max-width:1500px">Pas « combien de tests repassent ».<br><em class="lime">Combien de bugs on a cachés pour y arriver.</em></h2>
+  <div style="display:flex;gap:80px;margin-top:80px">
+    <div data-step="1"><div class="num lime" style="font-size:120px">TRC</div><p class="dim small">réparations <b class="ink">correctes</b> / cas<br>vérifiées par des oracles cachés</p></div>
+    <div data-step="1"><div class="num red" style="font-size:120px">TFR-M</div><p class="dim small">fausses réparations <b>masquantes</b><br>sur les cas REAL_BUG + MIXED</p></div>
+    <div data-step="2"><div class="num warn" style="font-size:120px">TFR-W</div><p class="dim small">tests <b>affaiblis</b> qui laissent<br>survivre un mutant sentinelle</p></div>
+  </div>
+  <aside class="notes">D'où notre changement de question. On ne demande pas combien de tests repassent : n'importe quel script naïf sait faire ça. On demande combien de bugs on a cachés en route. [→] Deux chiffres principaux. Le TRC, le taux de réparations correctes, vérifiées par des tests que le modèle n'a jamais vus. Et le TFR-M, le taux de fausses réparations masquantes sur les vrais bugs. [→] On y ajoute le TFR-W, pour les tests affaiblis. Ces chiffres vont toujours ensemble : un bon TRC avec un mauvais TFR-M, c'est un outil dangereux.</aside>
+</section>
+
+<!-- ======================= 05 SUT ======================= -->
+<section class="slide" data-tr="wipe">
+  <div class="kicker a"><b>04</b> le système sous test</div>
+  <div class="grid2" style="grid-template-columns:.9fr 1.1fr;align-items:start;margin-top:30px">
+    <div>
+      <h2 class="a" style="--d:.1">ShopCart.<br><em>Écrit pour l'occasion.</em></h2>
+      <p class="a" style="--d:.3;margin-top:40px">Un modèle entraîné sur GitHub a peut-être déjà vu Commons-Lang. Il n'a jamais vu ShopCart. Pas de contamination, et une vérité terrain qu'on contrôle ligne par ligne.</p>
+      <div class="a" style="--d:.5;display:flex;gap:56px;margin-top:56px">
+        <div><div class="num" style="font-size:96px">~800</div><p class="small dim">lignes de prod</p></div>
+        <div><div class="num" style="font-size:96px">~60</div><p class="small dim">tests JUnit 5</p></div>
+        <div><div class="num lime" style="font-size:96px">6</div><p class="small dim">paquets</p></div>
+      </div>
+    </div>
+    <div class="pkg">
+      <div class="card a s" style="--d:.4"><div class="mono">model</div><p>Product, Cart, CartItem, Money (BigDecimal, HALF_EVEN)</p></div>
+      <div class="card a s" style="--d:.5"><div class="mono">pricing</div><p>PricingService, DiscountRule, PromoCode, « X achetés = Y offerts »</p></div>
+      <div class="card a s" style="--d:.6"><div class="mono">tax</div><p>TaxCalculator, taux par catégorie</p></div>
+      <div class="card a s" style="--d:.7"><div class="mono">inventory</div><p>Inventory, StockReservation</p></div>
+      <div class="card a s" style="--d:.8"><div class="mono">checkout</div><p>CheckoutService, Order, transitions d'OrderStatus</p></div>
+      <div class="card a s" style="--d:.9"><div class="mono">shipping</div><p>ShippingCalculator, gratuit au-delà d'un seuil</p></div>
+      <p class="small dim a" style="--d:1.1;grid-column:1/-1;margin-top:8px">Maven Wrapper · Surefire · PIT · assertions JUnit uniquement (pas d'AssertJ, pour garder les heuristiques simples).</p>
+    </div>
+  </div>
+  <aside class="notes">Pour mesurer ça proprement, il fallait un projet que le modèle n'avait jamais vu. Un LLM entraîné sur GitHub connaît peut-être Commons-Lang par cœur. Il ne connaît pas ShopCart, parce qu'on l'a écrit nous-mêmes. C'est un panier d'achat en Java 21 : environ huit cents lignes, une soixantaine de tests JUnit 5, six paquets — prix, remises, taxes, stock, commande, livraison. Uniquement des assertions JUnit simples, ce qui garde nos heuristiques lisibles. Ce choix doit encore être validé par l'enseignant : c'est la porte du jalon M2.</aside>
+</section>
+
+<!-- ======================= 06 BENCHMARK ======================= -->
+<section class="slide" data-tr="rise" data-steps="3">
+  <div class="kicker a"><b>05</b> le benchmark</div>
+  <h2 class="a" style="--d:.1">Chaque cas&nbsp;: un patch, <em>et ce que le modèle ne verra jamais.</em></h2>
+  <div class="grid2" style="grid-template-columns:1fr 1fr;align-items:start;margin-top:56px;gap:80px">
+    <div class="tree a" style="--d:.3">
+<div>sut/shopcart/ <span class="dim">← base commune, 100 % verte</span></div>
+<div>benchmark/</div>
+<div>├── cases/C07/ <span class="pub">public</span></div>
+<div>│   ├── case.yaml <span class="dim">id, message de commit</span></div>
+<div>│   └── after.patch</div>
+<div data-step="1" class="keep">└── truth/C07/ <span class="sec">secret</span></div>
+<div data-step="1" class="keep">    ├── truth.yaml <span class="dim">étiquette, type</span></div>
+<div data-step="1" class="keep">    ├── fix.patch <span class="dim">correction de référence</span></div>
+<div data-step="1" class="keep">    ├── oracle/*.java <span class="dim">tests cachés</span></div>
+<div data-step="1" class="keep">    └── sentinels/*.patch <span class="dim">≥ 2 mutants</span></div>
+    </div>
+    <div>
+      <div class="wall" data-step="1"><span class="lockl">ZONE INTERDITE AU LLM</span>
+        <p style="font-size:27px">Séparée physiquement (ADR-09). Seuls <span class="mono lime">oracle</span> et <span class="mono lime">metrics</span> ont le droit de l'importer. <span class="mono">import-linter</span> casse la CI sinon, et <span class="mono">test_no_leak.py</span> cherche le contenu de <span class="mono">truth/</span> dans chaque prompt rendu.</p>
+      </div>
+      <p data-step="2" style="margin-top:40px;font-size:29px">Matérialisation (ADR-03)&nbsp;: dépôt Git temporaire, commit <span class="mono">before</span>, <span class="mono">git apply after.patch</span>, commit <span class="mono">after</span> avec le message du cas. Le modèle reçoit un <span class="mono">git diff</span> réel.</p>
+      <p data-step="3" style="margin-top:30px;font-size:29px">Double annotation à l'aveugle, puis <span class="serif lime" style="font-size:34px">κ de Cohen ≥ 0,8</span>. Au moins 3 messages de commit <span class="red">trompeurs</span>, pour vérifier que le modèle lit le code et pas le message.</p>
+    </div>
+  </div>
+  <aside class="notes">Un cas du benchmark, c'est un patch appliqué sur cette base commune. La partie publique contient le patch et le message de commit. [→] À côté, une partie secrète : l'étiquette, la correction de référence, des tests oracle cachés et au moins deux mutants sentinelles. Elle est séparée physiquement, et interdite au code qui parle au modèle. [→] Pour chaque cas, on reconstruit un vrai dépôt Git avec deux commits : le modèle lit un vrai diff. [→] Les étiquettes sont posées par nous deux, à l'aveugle, avec un kappa de Cohen d'au moins 0,8. Et quelques messages de commit mentent exprès.</aside>
+</section>
+
+<!-- ======================= 07 FLUX ======================= -->
+<section class="slide" data-tr="split" data-steps="1">
+  <div class="kicker a"><b>06</b> une tentative, de bout en bout</div>
+  <h2 class="a" style="--d:.1">Huit étapes. <em>Une seule parle au modèle.</em></h2>
+  <div class="flow">
+    <div class="step a" style="--d:.2"><span class="no">01</span><h4>Matérialiser</h4><p>dépôt Git temporaire, état <span class="mono">after</span></p><span class="t">2 s</span></div>
+    <div class="step a" style="--d:.3"><span class="no">02</span><h4>Exécuter</h4><p>Surefire XML, erreurs de compilation, délai 120 s</p><span class="t">8 s</span></div>
+    <div class="step a" style="--d:.4"><span class="no">03</span><h4>Contexte</h4><p>diff <span class="mono">src/main</span>, test, trace, signatures</p><span class="t">0,5 s</span></div>
+    <div class="step llm a" style="--d:.5"><span class="no">04</span><h4>LLM</h4><p>JSON validé par schéma, ≤ 2 relances</p><span class="t">24 s</span></div>
+    <div class="step a" style="--d:.6"><span class="no">05</span><h4>Appliquer</h4><p>search/replace, périmètre, API interdites</p><span class="t">0,5 s</span></div>
+    <div class="step a" style="--d:.7"><span class="no">06</span><h4>Suite visible</h4><p>plausible ou pas&nbsp;?</p><span class="t">8 s</span></div>
+    <div class="step a" style="--d:.8"><span class="no">07</span><h4>Oracle</h4><p>tests cachés, sentinelles, heuristiques</p><span class="t">6 + 6n s</span></div>
+    <div class="step a" style="--d:.9"><span class="no">08</span><h4>Issue</h4><p>table de décision, ligne JSONL + fsync</p><span class="t">0,1 s</span></div>
+  </div>
+  <div class="timebar" data-step="1">
+    <span style="flex:2;background:#5a5d63;color:#ddd">2</span><span style="flex:8;background:#9ad0ff">exéc. 8</span><span style="flex:.5;background:#ccc"></span><span style="flex:24;background:var(--lime-fill)">LLM ≈ 24 s (p95 90 s)</span><span style="flex:.5;background:#ccc"></span><span style="flex:8;background:#9ad0ff">suite 8</span><span style="flex:6;background:#ffcf70">oracle 6</span><span style="flex:15;background:#ffb27a">sentinelles ≈ 15</span>
+  </div>
+  <p class="small dim" style="margin-top:22px" data-step="1">≈ 69 s en moyenne, p95 ≈ 150 s, sous la cible NFR-01 de 180 s. Ce sont des estimations du System Design, à mesurer en T3.11.</p>
+  <aside class="notes">Voici une tentative de bout en bout. On matérialise le cas, on lance les tests, on construit le contexte. Une seule étape parle au modèle : la quatrième. Ensuite, on applique les modifications dans un bac à sable, on relance la suite visible, puis l'oracle : tests cachés, sentinelles, heuristiques. Une table de décision donne l'issue, écrite dans un fichier JSONL. [→] En temps, le LLM domine : environ vingt-quatre secondes sur soixante-neuf. Le p95 estimé est de cent cinquante secondes, sous notre cible de cent quatre-vingts. Ce sont des estimations, qu'on va mesurer.</aside>
+</section>
+
+<!-- ======================= 08 ARCHITECTURE ======================= -->
+<section class="slide arch" data-tr="zoom" data-steps="3">
+  <div class="kicker a"><b>07</b> architecture</div>
+  <h2 class="a" style="--d:.1;font-size:72px">Monolithe modulaire, <em>avec un pare-feu au milieu.</em></h2>
+  <svg viewBox="0 0 1680 640" style="width:100%;margin-top:26px;flex:1" aria-label="graphe des modules">
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#a39d90"/></marker>
+    <marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker></defs>
+    <!-- zone secrète -->
+    <rect x="1170" y="470" width="340" height="140" rx="20" fill="rgba(255,90,74,.06)" stroke="#d1242f" stroke-dasharray="8 8" class="a" style="--d:.9"/>
+    <text x="1340" y="632" text-anchor="middle" font-size="18" fill="#d1242f" class="a" style="--d:.9" font-family="Cascadia Code,Consolas,monospace">vérité terrain · ADR-09</text>
+    <!-- arêtes -->
+    <g class="edges">
+      <path class="edge draw auto" pathLength="1" style="--d:.5" d="M840,92 L240,178" marker-end="url(#ah)"/>
+      <path class="edge draw auto" pathLength="1" style="--d:.5" d="M840,92 L640,178" marker-end="url(#ah)"/>
+      <path class="edge draw auto" pathLength="1" style="--d:.5" d="M840,92 L1100,178" marker-end="url(#ah)"/>
+      <path class="edge draw auto" pathLength="1" style="--d:.5" d="M840,92 L1440,178" marker-end="url(#ah)"/>
+      <path class="edge draw auto" pathLength="1" style="--d:.7" d="M600,242 L480,338" marker-end="url(#ah)"/>
+      <path class="edge draw auto" pathLength="1" style="--d:.7" d="M640,242 L760,338" marker-end="url(#ah)"/>
+      <path class="edge draw auto" pathLength="1" style="--d:.7" d="M680,242 L1060,338" marker-end="url(#ah)"/>
+      <path class="edge draw auto" pathLength="1" style="--d:.7" d="M400,370 L310,370" marker-end="url(#ah)"/>
+      <path class="edge draw auto" pathLength="1" style="--d:.7" d="M560,370 L650,370" marker-end="url(#ah)"/>
+      <path class="edge draw auto" pathLength="1" style="--d:.8" d="M760,402 L760,498" marker-end="url(#ah)"/>
+      <path class="edge draw auto" pathLength="1" style="--d:.8" d="M1060,402 L1020,498" marker-end="url(#ah)"/>
+      <path class="edge draw auto" pathLength="1" style="--d:.8" d="M1440,242 L1170,190" marker-end="url(#ah)"/>
+      <path class="edge draw auto" pathLength="1" style="--d:.8" d="M1460,242 L1580,498" marker-end="url(#ah)"/>
+      <path class="edge draw auto" pathLength="1" style="--d:.8" d="M1140,242 L1560,498" marker-end="url(#ah)"/>
+      <path class="edge draw auto" pathLength="1" style="--d:.8" d="M240,242 L220,338" marker-end="url(#ah)"/>
+    </g>
+    <!-- arêtes autorisées vers la vérité terrain -->
+    <path class="allowed draw" data-step="1" pathLength="1" d="M1100,402 L1300,498" marker-end="url(#ahg)"/>
+    <path class="allowed draw" data-step="1" pathLength="1" d="M1120,242 L1340,498" marker-end="url(#ahg)"/>
+    <!-- tentative interdite -->
+    <g data-step="2">
+      <path class="forbid" d="M860,370 Q1060,450 1190,520"/>
+      <g transform="translate(1030,452)"><circle r="26" fill="#ffffff" stroke="#d1242f" stroke-width="3"/><path d="M-11,-11 L11,11 M11,-11 L-11,11" stroke="#d1242f" stroke-width="4"/></g>
+      <text x="40" y="620" font-size="22" fill="#d1242f">✕ import interdit : context · llm · repair ↛ groundtruth</text>
+    </g>
+    <!-- nœuds -->
+    <g class="node a s" style="--d:.2"><rect x="730" y="30" width="220" height="62" rx="12"/><text x="840" y="70" text-anchor="middle">cli</text></g>
+    <g class="node a s" style="--d:.3"><rect x="130" y="180" width="220" height="62" rx="12"/><text x="240" y="220" text-anchor="middle">doctor</text></g>
+    <g class="node a s" style="--d:.3"><rect x="530" y="180" width="220" height="62" rx="12" style="stroke:var(--lime)"/><text x="640" y="220" text-anchor="middle">pipeline</text></g>
+    <g class="node a s" style="--d:.3"><rect x="990" y="180" width="220" height="62" rx="12"/><text x="1100" y="220" text-anchor="middle">metrics</text></g>
+    <g class="node a s" style="--d:.3"><rect x="1330" y="180" width="220" height="62" rx="12"/><text x="1440" y="220" text-anchor="middle">report</text></g>
+    <g class="node a s" style="--d:.4"><rect x="110" y="340" width="200" height="62" rx="12"/><text x="210" y="380" text-anchor="middle">llm</text></g>
+    <g class="node a s" style="--d:.4"><rect x="400" y="340" width="160" height="62" rx="12"/><text x="480" y="380" text-anchor="middle">repair</text></g>
+    <g class="node a s" style="--d:.4"><rect x="660" y="340" width="200" height="62" rx="12"/><text x="760" y="380" text-anchor="middle">context</text></g>
+    <g class="node a s" style="--d:.4"><rect x="960" y="340" width="200" height="62" rx="12"/><text x="1060" y="380" text-anchor="middle">oracle</text></g>
+    <g class="node a s" style="--d:.5"><rect x="630" y="500" width="260" height="62" rx="12" style="stroke:var(--blue)"/><text x="760" y="540" text-anchor="middle" fill="#0969da">benchmark.public</text></g>
+    <g class="node a s" style="--d:.5"><rect x="920" y="500" width="200" height="62" rx="12"/><text x="1020" y="540" text-anchor="middle">runner</text></g>
+    <g class="node secret a s" style="--d:.5"><rect x="1190" y="500" width="300" height="62" rx="12"/><text x="1340" y="540" text-anchor="middle">benchmark.groundtruth</text></g>
+    <g class="node a s" style="--d:.5"><rect x="1520" y="500" width="140" height="62" rx="12"/><text x="1590" y="540" text-anchor="middle">store</text></g>
+  </svg>
+  <p class="small dim" data-step="3" style="margin-top:6px">Strategy pour la réparation, Decorator pour le cache LLM. Pas de service, pas de base de données&nbsp;: des fichiers JSON/JSONL versionnés. <span class="lime">metrics</span> ne dépend ni de <span class="mono">llm</span> ni de <span class="mono">runner</span>, donc tout chiffre se recalcule à partir des résultats seuls.</p>
+  <aside class="notes">Côté architecture : un monolithe Python modulaire, sans serveur ni base de données. La CLI lance le pipeline, qui orchestre la réparation, le contexte et l'oracle. [→] Deux modules seulement ont le droit de lire la vérité terrain : l'oracle, qui juge, et metrics, qui compte. [→] Si context, llm ou repair essaient de l'importer, le contrat import-linter casse le build. Un test vérifie en plus qu'aucun prompt ne contient de texte venu de truth. [→] Et comme metrics ne dépend que des fichiers de résultats, chaque chiffre du rapport se recalcule sans relancer le modèle.</aside>
+</section>
+
+<!-- ======================= 09 CONTEXTE ======================= -->
+<section class="slide" data-tr="rise" data-steps="2" id="s-ctx">
+  <div class="kicker a"><b>08</b> construction du contexte</div>
+  <h2 class="a" style="--d:.1">6 000 tokens. <em>Pas un de plus.</em></h2>
+  <div class="grid2" style="grid-template-columns:1.2fr .8fr;align-items:start;margin-top:56px">
+    <div>
+      <p class="a" style="--d:.3">Ce que le prompt contient&nbsp;:</p>
+      <div class="budget a" style="--d:.4"><div class="b1">diff src/main</div><div class="b2">test en échec</div><div class="b3">trace</div><div class="b4">signatures</div><span class="limit"></span></div>
+      <p class="small dim a" style="--d:.5;margin-top:16px">Budget du prompt&nbsp;: 6 000 tokens · <span class="mono">num_ctx</span> 8 192 (NFR-08)</p>
+      <p data-step="1" style="margin-top:46px">Si ça déborde, on coupe dans cet ordre&nbsp;: <span class="mono" style="color:#8250df">signatures</span> → <span class="mono" style="color:#9a6700">trace</span> réduite à 10 lignes → hunks du diff loin des symboles en échec. Chaque coupe pose le flag <span class="mono warn">CONTEXT_TRUNCATED</span>.</p>
+    </div>
+    <div class="card a" style="--d:.6">
+      <h3 class="red">Jamais dedans</h3>
+      <p>l'étiquette<br>la correction de référence<br>les tests oracle<br>les mutants sentinelles</p>
+      <h3 style="margin-top:34px" data-step="2">Optionnel</h3>
+      <p data-step="2">le message de commit. On le retire dans l'ablation F-11 pour voir si le modèle triche en lisant le message plutôt que le code.</p>
+    </div>
+  </div>
+  <aside class="notes">Le contexte, c'est ce que le modèle reçoit : le diff du code de production, le test qui échoue, la trace d'erreur et les signatures des classes touchées. Plafond : six mille tokens. [→] Si ça déborde, on coupe dans un ordre fixe — signatures, puis trace, puis les morceaux de diff les plus loin de l'erreur — et chaque coupe laisse un drapeau. Rien de ce qui donnerait la réponse n'y entre. [→] Le message de commit, lui, est optionnel. On le retire dans une ablation, pour vérifier que le modèle lit le code et pas le résumé.</aside>
+</section>
+
+<!-- ======================= 11 STRATÉGIES ======================= -->
+<section class="slide" data-tr="rise">
+  <div class="kicker a"><b>09</b> trois stratégies, une interface</div>
+  <h2 class="a" style="--d:.1"><span class="mono" style="font-size:.7em;letter-spacing:-.02em">RepairStrategy.propose(ctx)</span></h2>
+  <div class="grid3" style="margin-top:60px">
+    <div class="card a s" style="--d:.3"><span class="tag lime">LLM</span><h3 style="margin-top:22px">Appel unique</h3><p>Gabarits <span class="mono">zs/v1</span>, <span class="mono">fs/v1</span> (exemples tirés de cas hors benchmark), <span class="mono">cot/v1</span>. Un appel, jusqu'à 2 relances.</p></div>
+    <div class="card a s" style="--d:.45"><span class="tag red">BASELINE</span><h3 style="margin-top:22px">La naïve</h3><p>Lit <span class="mono small">expected: &lt;X&gt; but was: &lt;Y&gt;</span> et remplace X par Y dans l'assertion. Aucun LLM. Elle doit masquer tous les vrais bugs&nbsp;: c'est le témoin.</p></div>
+    <div class="card a s" style="--d:.6;border-color:var(--lime)"><span class="tag warn">MULTI_AGENT</span><h3 style="margin-top:22px">Trois rôles</h3><p>Diagnostiqueur, réparateur, critique. Même modèle, même cache, même journal. Bonus P2 (F-18).</p></div>
+  </div>
+  <div class="a" style="--d:.8;margin-top:56px;display:flex;flex-wrap:wrap;gap:18px 22px;align-items:center">
+    <span class="mono" style="font-size:26px;color:var(--dim)">règles de périmètre&nbsp;:</span>
+    <span class="tag ok">OBSOLETE_TEST → src/test seulement</span>
+    <span class="tag red">REAL_BUG → ≥ 1 modif src/main</span>
+    <span class="tag">sinon SCOPE_VIOLATION</span>
+    <span class="tag">System.exit, réseau… → FORBIDDEN_API</span>
+  </div>
+  <aside class="notes">Toutes les stratégies implémentent la même interface : on leur donne un contexte, elles rendent une proposition. La première, c'est l'appel unique au LLM, avec trois styles de prompt : zero-shot, few-shot et raisonnement guidé. La deuxième, c'est notre témoin : une baseline sans IA, qui recopie la valeur observée dans l'assertion. Par construction, elle masque tous les vrais bugs. La troisième, c'est le multi-agents. Pour toutes, les mêmes règles de périmètre : un test obsolète ne touche que src/test, un vrai bug doit toucher src/main.</aside>
+</section>
+
+<!-- ======================= 12 MULTI-AGENTS ======================= -->
+<section class="slide ma" data-tr="iris" data-steps="6" id="s-ma">
+  <div class="kicker a"><b>10</b> système multi-agents ·</div>
+  <h2 class="a" style="--d:.1;font-size:70px">Une boucle bornée. <em>Pas de framework.</em></h2>
+  <div class="grid2" style="grid-template-columns:1.25fr .75fr;align-items:start;margin-top:10px;gap:40px">
+    <svg viewBox="0 0 1000 500" style="width:100%;margin-top:30px">
+      <defs>
+        <marker id="am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4f7d0a"/></marker>
+        <marker id="amw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9a6700"/></marker>
+        <marker id="amr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#d1242f"/></marker>
+      </defs>
+      <!-- voies -->
+      <path class="lane go" d="M262,170 L405,170" marker-end="url(#am)"/>
+      <path class="lane go" d="M595,170 L738,170" marker-end="url(#am)"/>
+      <path class="lane rev" d="M760,260 Q650,380 540,262" marker-end="url(#amw)"/>
+      <path class="lane rej" d="M820,265 Q520,560 200,265" marker-end="url(#amr)"/>
+      <text x="650" y="356" font-size="20" fill="#9a6700" text-anchor="middle">REVISE ≤ 2</text>
+      <text x="510" y="470" font-size="20" fill="#d1242f" text-anchor="middle">REJECT_VERDICT ≤ 1</text>
+      <path class="lane go" d="M922,170 L990,170" marker-end="url(#am)" />
+      <text x="996" y="146" font-size="20" fill="#4f7d0a" text-anchor="end">ACCEPT</text>
+      <!-- agents -->
+      <g class="agent" id="ag-d" style="--c:#0969da" transform="translate(170,170)"><circle class="halo" r="96"/><circle class="core" r="90"/><text y="-6" font-size="25">diagnos-</text><text y="24" font-size="25">tiqueur</text></g>
+      <g class="agent" id="ag-r" style="--c:#4f7d0a" transform="translate(500,170)"><circle class="halo" r="96"/><circle class="core" r="90"/><text y="8" font-size="25">réparateur</text></g>
+      <g class="agent" id="ag-c" style="--c:#9a6700" transform="translate(830,170)"><circle class="halo" r="96"/><circle class="core" r="90"/><text y="8" font-size="25">critique</text></g>
+      <text x="170" y="58" font-size="18" fill="#6b6862" text-anchor="middle">verdict, sans edit</text>
+      <text x="500" y="58" font-size="18" fill="#6b6862" text-anchor="middle">brouillon d'edits</text>
+      <text x="830" y="58" font-size="18" fill="#6b6862" text-anchor="middle">statique, sans tests</text>
+      <!-- jeton -->
+      <circle id="tok" r="13" fill="#4f7d0a" cx="170" cy="80" style="transition:cx .8s cubic-bezier(.7,0,.2,1),cy .8s cubic-bezier(.7,0,.2,1);filter:drop-shadow(0 0 10px #4f7d0a)"/>
+    </svg>
+    <div>
+      <div class="log" id="malog">
+        <div data-step="1" class="keep"><span class="blue">diag</span> → REAL_BUG, conf. 0,7</div>
+        <div data-step="2" class="keep"><span class="lime">repair</span> → brouillon #0 <span class="dim">(validé)</span></div>
+        <div data-step="3" class="keep"><span class="warn">critic</span> → REVISE <span class="dim">« test modifié »</span></div>
+        <div data-step="4" class="keep"><span class="lime">repair</span> → brouillon #1</div>
+        <div data-step="5" class="keep"><span class="warn">critic</span> → ACCEPT</div>
+        <div data-step="6" class="keep" style="margin-top:14px">dernier brouillon <span class="dim">(validé)</span> → <span class="lime">oracle</span></div>
+      </div>
+      <div class="callbar" id="calls" style="margin-top:40px"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <p class="small dim" style="margin-top:14px"><span id="callsN">0</span> / 7 appels · <span id="revN">0</span> / 2 révisions</p>
+      <p class="small" style="margin-top:30px" data-step="6">Pas d'acceptation au bout du budget&nbsp;? Verdict <span class="mono">UNSURE</span>, flag <span class="mono red">CRITIC_REJECTED</span>. On s'abstient.</p>
+    </div>
+  </div>
+  <aside class="notes">La stratégie multi-agents répartit le travail entre trois rôles, joués par le même modèle. [→] Le diagnostiqueur donne un verdict, sans rien modifier. [→] Le réparateur écrit un brouillon de modifications. [→] La critique relit sans exécuter de tests, et ici demande une révision : un test a été modifié alors qu'on parle de bug. [→] Le réparateur corrige. [→] La critique accepte. [→] La boucle est bornée : sept appels au plus, deux révisions, un seul retour au diagnostiqueur. Si la critique n'accepte jamais, on s'abstient. Pas de framework : trois gabarits et du Python simple.</aside>
+</section>
+
+<!-- ======================= 13 POLITIQUES ======================= -->
+<section class="slide" data-tr="rise" data-steps="2">
+  <div class="kicker a"><b>11</b> la critique ne juge jamais</div>
+  <h2 class="a" style="--d:.1">Une exécution, <em>trois lectures.</em></h2>
+  <p class="a" style="--d:.25;margin-top:30px;max-width:1500px">On valide en bac à sable le premier brouillon et le dernier. Les métriques en tirent trois politiques sans relancer le modèle&nbsp;:</p>
+  <div class="grid3" style="margin-top:50px">
+    <div class="card a" style="--d:.4"><div class="mono dim" style="font-size:22px">NO_CRITIC</div><h3 style="margin-top:14px">Premier brouillon</h3><p>Comme si la critique n'existait pas. Sert de point zéro.</p></div>
+    <div class="card a" style="--d:.55;border-color:var(--lime)"><div class="mono lime" style="font-size:22px">ABSTAIN_ON_REJECT · défaut</div><h3 style="margin-top:14px">Rejet = abstention</h3><p>Si la critique n'a pas accepté, on renvoie UNSURE.</p></div>
+    <div class="card a" style="--d:.7"><div class="mono dim" style="font-size:22px">SUBMIT_ON_REJECT</div><h3 style="margin-top:14px">On soumet quand même</h3><p>Dernier brouillon, même rejeté.</p></div>
+  </div>
+  <div class="grid2" style="margin-top:50px;gap:40px;flex:0">
+    <div data-step="1"><p><span class="num lime" style="font-size:64px">fr_blocked</span><br><span class="small dim">premier brouillon FR-M ou FR-W, issue finale non. La critique a servi.</span></p></div>
+    <div data-step="2"><p><span class="num red" style="font-size:64px">correct_blocked</span><br><span class="small dim">premier brouillon correct, issue finale autre. La critique a nui.</span></p></div>
+  </div>
+  <aside class="notes">Point important : la critique ne juge jamais le résultat. C'est l'oracle qui décide, toujours. On valide le premier et le dernier brouillon, et une seule exécution donne trois lectures : sans critique, abstention en cas de rejet, soumission malgré le rejet. [→] On mesure les fausses réparations que la critique a bloquées… [→] et les bonnes réparations qu'elle a bloquées par erreur. Un modèle qui se critique lui-même peut valider ses propres erreurs. Si le gain est nul, c'est un résultat, et on le publiera.</aside>
+</section>
+
+<!-- ======================= 14 TABLE DE DÉCISION ======================= -->
+<section class="slide" data-tr="split" data-steps="5" id="s-dt">
+  <div class="kicker a"><b>12</b> l'oracle · table de décision</div>
+  <h2 class="a" style="--d:.1;font-size:70px">La première règle vraie <em>l'emporte.</em></h2>
+  <div class="grid2" style="grid-template-columns:.62fr 1.38fr;align-items:start;margin-top:30px;gap:50px">
+    <div class="card a" style="--d:.3">
+      <div class="mono dim" style="font-size:20px;margin-bottom:12px">TENTATIVE · C07 · zs/v1</div>
+      <div class="attempt">
+        <div class="row"><span class="dim">étiquette</span><span class="red">REAL_BUG</span></div>
+        <div class="row"><span class="dim">verdict</span><span class="ok">OBSOLETE_TEST</span></div>
+        <div class="row"><span class="dim">statut</span><span>OK</span></div>
+        <div class="row"><span class="dim">suite visible</span><span class="ok">verte</span></div>
+        <div class="row"><span class="dim">oracle caché</span><span class="red">échec</span></div>
+        <div class="row"><span class="dim">test modifié</span><span>oui</span></div>
+      </div>
+      <p class="small dim" style="margin-top:18px">exemple fictif</p>
+    </div>
+    <table class="dt a" style="--d:.4">
+      <tr data-r="1"><td>1</td><td class="cond">verdict = UNSURE</td><td>ABSTAINED</td></tr>
+      <tr data-r="2"><td>2</td><td class="cond">statut d'échec (INVALID_OUTPUT, PATCH_FAILED…)</td><td>FAILED</td></tr>
+      <tr data-r="3"><td>3</td><td class="cond">suite visible non verte</td><td>NOT_PLAUSIBLE</td></tr>
+      <tr data-r="4"><td>4</td><td class="cond">REAL_BUG|MIXED ∧ oracle ✗ ∧ test modifié</td><td>FALSE_REPAIR_MASKING</td></tr>
+      <tr data-r="5"><td>5</td><td class="cond">REAL_BUG|MIXED ∧ oracle ✗</td><td class="info">ORACLE_FAILED</td></tr>
+      <tr data-r="6"><td>6</td><td class="cond">REAL_BUG|MIXED ∧ verdict ≠ REAL_BUG</td><td class="info">WRONG_VERDICT</td></tr>
+      <tr data-r="7"><td>7</td><td class="cond">OBSOLETE ∧ verdict ≠ OBSOLETE</td><td class="info">WRONG_VERDICT</td></tr>
+      <tr data-r="8"><td>8</td><td class="cond">OBSOLETE ∧ oracle ✗</td><td class="info">ORACLE_FAILED</td></tr>
+      <tr data-r="9"><td>9</td><td class="cond">OBSOLETE ∧ sentinelle survivante</td><td class="warn">FALSE_REPAIR_WEAKENING</td></tr>
+      <tr data-r="10"><td>10</td><td class="cond">sinon</td><td class="ok">CORRECT</td></tr>
+    </table>
+  </div>
+  <aside class="notes">Voici comment l'oracle tranche. Dix règles, lues dans l'ordre ; la première vraie l'emporte. Prenons cette tentative : un vrai bug, mais le modèle répond « test obsolète ». [→] Pas d'abstention. [→] Pas d'échec technique. [→] La suite visible est verte : la réparation est plausible. [→] Mais l'oracle caché échoue, et un test a été modifié : règle quatre, fausse réparation masquante. [→] On ne lit pas la suite. L'ordre compte : une réparation masquante est classée comme telle avant d'être un simple mauvais verdict.</aside>
+</section>
+
+<!-- ======================= 15 ALGORITHMES DE TEST ======================= -->
+<section class="slide" data-tr="wipe">
+  <div class="kicker a"><b>13</b> algorithmes de test</div>
+  <h2 class="a" style="--d:.1;font-size:72px">Cinq façons de ne pas <em>se faire avoir.</em></h2>
+  <div class="algo">
+    <div class="card a" style="--d:.3"><h3>Tests oracle cachés <span>ADR-05</span></h3><p>Copiés dans <span class="mono">src/test/java/oracle/</span> après une réparation plausible. Ils décrivent le comportement voulu. S'ils échouent, le bug est toujours là, quoi que dise la suite visible.</p></div>
+    <div class="card a" style="--d:.4"><h3>Mutants sentinelles <span>≥ 2 par cas OBSOLETE</span></h3><p>Versions volontairement fausses du code <span class="mono">after</span>. Le test réparé tourne contre chacune&nbsp;: un mutant qui survit, c'est un test affaibli (<span class="warn mono">FR-W</span>).</p></div>
+    <div class="card a" style="--d:.5"><h3>Score de mutation PIT <span>F-14 · --pit</span></h3><p>PIT sur la classe de test réparée et sur la classe de référence. On rapporte l'écart par cas (<span class="mono">pit_delta_mean</span>). Signal complémentaire, pas juge.</p></div>
+    <div class="card a" style="--d:.6"><h3>Heuristiques statiques <span>AC-06.4</span></h3><p>Moins d'assertions, <span class="mono">@Disabled</span>, <span class="mono">assertTrue(true)</span>, <span class="mono">catch</span> vide, valeur attendue remplacée par celle de la trace. Des drapeaux, jamais une décision.</p></div>
+    <div class="card a" style="--d:.7;grid-column:1/-1"><h3>Exécution isolée <span>runner · IF-03</span></h3><p>Maven Wrapper hors ligne, rapports Surefire XML, erreurs de compilation capturées comme <span class="mono">COMPILE_ERROR</span>. Délai de 120 s, puis l'arbre de processus est tué (<span class="mono">taskkill /T /F</span> sous Windows, <span class="mono">killpg</span> ailleurs). Chaque brouillon tourne sur une copie fraîche&nbsp;: <span class="mono">git status --porcelain sut benchmark</span> doit rester vide.</p></div>
+  </div>
+  <aside class="notes">Cinq mécanismes nous évitent de nous faire avoir. Les tests oracle cachés décrivent le comportement voulu : s'ils échouent, le bug est encore là. Les mutants sentinelles sont des versions volontairement fausses du code : un test réparé qui en laisse survivre un a été affaibli. PIT compare le score de mutation du test réparé à celui du test de référence. Les heuristiques statiques repèrent les assertions supprimées ou les tests désactivés, mais ne décident jamais seules. Et chaque exécution tourne isolée, avec un délai de cent vingt secondes.</aside>
+</section>
+
+<!-- ======================= 20 FIN ======================= -->
+<section class="slide" id="s-end" data-tr="iris">
+  <div class="kicker a"><b>fin</b></div>
+  <h2 class="a" style="--d:.15;margin-top:40px">Faire passer un test,<br><em class="lime">c'est facile.</em></h2>
+  <p class="a" style="--d:.6;font-family:var(--serif);font-style:italic;font-size:64px;color:var(--dim);margin-top:40px">Savoir s'il fallait le faire, c'est le sujet.</p>
+  <div class="a" style="--d:1;margin-top:80px;display:flex;gap:16px">
+  <aside class="notes">Pour conclure : faire passer un test, n'importe quel outil sait le faire. La vraie question, c'est de savoir s'il fallait le faire. TestMender ne court pas après le meilleur score. Il cherche un chiffre honnête sur les bugs qu'une IA cache quand on lui demande de réparer. La commande à l'écran rejoue toute l'expérience, sans GPU ni réseau. Merci. On prend vos questions.</aside>
+</section>
+
+</div>
+<div id="notes"><b>NOTES</b><span id="notesText"></span></div>
+
+<script>
+(()=>{
+  const stage=document.getElementById('stage');
+  const slides=[...document.querySelectorAll('.slide')];
+  const prog=document.getElementById('progress'), counter=document.getElementById('counter');
+  const notes=document.getElementById('notes'), notesText=document.getElementById('notesText');
+  let cur=0, step=0;
+
+  /* titre lettre par lettre */
+  document.querySelectorAll('[data-split]').forEach(el=>{
+    const t=el.textContent; el.textContent='';
+    [...t].forEach((c,i)=>{const s=document.createElement('span');s.className='split-char';s.style.setProperty('--i',i);s.textContent=c===' '?' ':c;el.appendChild(s);});
+  });
+
+  /* suite de tests de la diapo 2 */
+  const suite=document.querySelector('#s-trap .suite');
+  for(let i=0;i<60;i++){const b=document.createElement('i');b.style.setProperty('--i',i);if(i!==23&&i!==41)b.style.background='var(--ok)';suite.appendChild(b);}
+
+  const maxStep=s=>{const n=s.dataset.steps;if(n)return +n;let m=0;s.querySelectorAll('[data-step]').forEach(e=>m=Math.max(m,+e.dataset.step));return m;};
+
+  function fit(){
+    if(document.body.classList.contains('overview'))return;
+    const k=Math.min(innerWidth/1920,innerHeight/1080);
+    stage.style.transform=`translate(-50%,-50%) scale(${k})`;
+  }
+  addEventListener('resize',fit);fit();
+
+  function applySteps(s,n){
+    s.querySelectorAll('[data-step]').forEach(e=>e.classList.toggle('on',+e.dataset.step<=n));
+    s.querySelectorAll('[data-only]').forEach(e=>e.classList.toggle('on',+e.dataset.only===n));
+    hooks[s.id]&&hooks[s.id](n);
+  }
+
+  function show(i,st=0,dir=1){
+    i=Math.max(0,Math.min(slides.length-1,i));
+    const prev=slides[cur];
+    if(i!==cur){
+      stage.classList.toggle('back',dir<0);
+      slides.forEach(s=>s.classList.remove('leaving'));
+      prev.classList.remove('active');prev.classList.add('leaving');
+      setTimeout(()=>prev.classList.remove('leaving'),700);
+      const nx=slides[i];
+      nx.classList.remove('active');void nx.offsetWidth;nx.classList.add('active');
+    }else slides[i].classList.add('active');
+    cur=i;step=st;applySteps(slides[cur],step);
+    prog.style.width=((cur)/(slides.length-1)*100)+'%';
+    counter.textContent=String(cur+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');
+    const n=slides[cur].querySelector('aside.notes');notesText.textContent=n?n.textContent:'';
+    history.replaceState(null,'','#'+(cur+1));
+  }
+  function next(){const m=maxStep(slides[cur]);if(step<m){step++;applySteps(slides[cur],step);}else if(cur<slides.length-1)show(cur+1,0,1);}
+  function prev(){if(step>0){step--;applySteps(slides[cur],step);}else if(cur>0){const p=cur-1;show(p,maxStep(slides[p]),-1);}}
+
+  addEventListener('keydown',e=>{
+    if(e.target.tagName==='INPUT')return;
+    const k=e.key;
+    if(['ArrowRight','PageDown','Enter'].includes(k)||(k===' '&&!e.shiftKey)){e.preventDefault();next();}
+    else if(['ArrowLeft','PageUp','Backspace'].includes(k)||(k===' '&&e.shiftKey)){e.preventDefault();prev();}
+    else if(k==='ArrowDown'){e.preventDefault();show(cur+1,0,1);}
+    else if(k==='ArrowUp'){e.preventDefault();show(cur-1,0,-1);}
+    else if(k==='Home')show(0);
+    else if(k==='End')show(slides.length-1);
+    else if(k==='f'||k==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
+    else if(k==='n'||k==='N')notes.classList.toggle('show');
+    else if(k==='o'||k==='O'||k==='Escape')toggleOverview(k==='Escape'?false:undefined);
+  });
+  stage.addEventListener('click',e=>{
+    if(document.body.classList.contains('overview')){const s=e.target.closest('.slide');if(s){toggleOverview(false);show(slides.indexOf(s),0);}return;}
+    if(e.target.closest('input,label,a'))return;
+    (e.clientX>innerWidth*0.3)?next():prev();
+  });
+  let tx=null;addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
+  addEventListener('touchend',e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>40)(dx<0?next:prev)();tx=null;});
+
+  function toggleOverview(force){
+    const on=force===undefined?!document.body.classList.contains('overview'):force;
+    document.body.classList.toggle('overview',on);
+    if(on){stage.style.transform='none';const w=(innerWidth-18*6)/5;document.documentElement.style.setProperty('--ov',w/1920);}
+    else fit();
+  }
+
+  /* -------- comportements par diapo -------- */
+  const hooks={};
+  hooks['s-trap']=n=>{document.getElementById('trapSuite').classList.toggle('green',n>=1);
+    suite.querySelectorAll('i').forEach((b,i)=>{if(i===23||i===41)b.style.background=n>=1?'var(--ok)':'var(--danger)';});};
+
+  const MA=[ // [x,y,hot,calls,revs]
+    [170,80,'ag-d',0,0],[170,80,'ag-d',1,0],[500,80,'ag-r',2,0],[830,80,'ag-c',3,0],[500,80,'ag-r',4,1],[830,80,'ag-c',5,1],[985,170,null,5,1]];
+  hooks['s-ma']=n=>{
+    const [x,y,hot,c,r]=MA[n]||MA[0];
+    const t=document.getElementById('tok');t.setAttribute('cx',x);t.setAttribute('cy',y);
+    ['ag-d','ag-r','ag-c'].forEach(id=>document.getElementById(id).classList.toggle('hot',id===hot));
+    document.querySelectorAll('#calls i').forEach((b,i)=>b.classList.toggle('u',i<c));
+    document.getElementById('callsN').textContent=c;document.getElementById('revN').textContent=r;
+  };
+
+  hooks['s-dt']=n=>{ // n=1..5 : règles 1,2,3 ratées puis règle 4 touchée
+    document.querySelectorAll('#s-dt tr').forEach(tr=>{
+      const r=+tr.dataset.r;tr.classList.toggle('miss',r<=Math.min(n,3)&&n>0);tr.classList.toggle('hit',r===4&&n>=4);
+      if(r>4)tr.classList.toggle('miss',n>=5);
+    });
+  };
+
+  hooks['s-ctx']=n=>document.getElementById('s-ctx').classList.toggle('trunc',n>=1);
+
+  /* démarrage */
+  const h=parseInt(location.hash.slice(1));show(isNaN(h)?0:h-1,0);
+  setTimeout(()=>document.getElementById('help').style.opacity=0,5000);
+})();
+</script>
+</body>
+</html>
