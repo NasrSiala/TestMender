@@ -15,6 +15,7 @@ Ordre de priorité en cas de conflit : PRD > TRD > Architecture > Schéma > Syst
 - Respecter les règles de dépendance de `docs/specs/03-architecture.md` §6.
 - Les échecs attendus (test rouge, JSON invalide) sont des statuts, pas des exceptions.
 - Aucun secret, aucune API cloud, aucun appel réseau hors `localhost:11434` (sauf `doctor --prefetch`).
+- Le modèle tourne entièrement sur le GPU (ADR-15) : ne pas mettre `require_gpu: false` dans une configuration de mesure, ne pas retirer `num_gpu` ni le contrôle `/api/ps`.
 - Git : branche `t<id>-<slug>`, commits `T<id>: …`, pas de réécriture de `main`, ne pas committer `results/runs/*` sauf l'exécution de référence.
 - Journaliser les prompts utilisés pendant le développement assisté par IA dans `docs/dev-prompt-log.md`.
 

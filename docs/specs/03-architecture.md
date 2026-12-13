@@ -4,9 +4,9 @@
 |---|---|
 | Propriétaire | Binôme [TBD: Q-06] |
 | Statut | Validé |
-| Version | v1.0.0 |
-| Dernière mise à jour | 2026-10-26 |
-| Version de la suite | v1.0.0 |
+| Version | v1.3.0 |
+| Dernière mise à jour | 2026-12-09 |
+| Version de la suite | v1.3.0 |
 | Documents liés | [PRD](01-prd.md) · [TRD](02-trd.md) · [Schéma](04-backend-schema.md) · [System Design](05-system-design.md) · [App Flow](06-app-flow.md) · [Design Brief](07-design-brief.md) · [Plan](08-implementation-plan.md) |
 
 ## 1. Objet
@@ -18,7 +18,7 @@ Découper TestMender en composants aux responsabilités nettes, fixer qui possè
 1. **Validité de l'évaluation** : la vérité terrain ne doit jamais atteindre le LLM (AC-03.2) ; l'oracle doit être indépendant de la stratégie évaluée.
 2. **Reproductibilité** (NFR-03, NFR-02) : rejeu déterministe, résultats recalculables.
 3. **Isolation** (NFR-05) : le code généré ne touche que des copies jetables.
-4. **Comparabilité** (F-11 à F-15) : stratégies, variantes et modèles interchangeables derrière la même interface.
+4. **Comparabilité** (F-11 à F-15, F-18) : stratégies, variantes et modèles interchangeables derrière la même interface.
 5. **Simplicité** : un binôme, cinq semaines ; pas de service, pas de base de données.
 
 ## 3. Contexte du système
@@ -49,7 +49,7 @@ Monolithe modulaire Python, organisé en **pipeline d'étapes** avec stratégies
 | SVC-llm | `testmender.llm` | Gabarits de prompts, appel Ollama, cache, rejeu, validation JSON + relances, journal des prompts | E-prompt_template, E-llm_call, E-cache_entry | IF-06 | Ollama (IF-10) |
 | SVC-repair | `testmender.repair` | Stratégies (`LlmStrategy`, `NaiveBaselineStrategy`), application des modifications, contrôle de périmètre, API interdites | — (produit E-proposal embarquée) | IF-05, IF-07 | SVC-llm, SVC-context |
 | SVC-oracle | `testmender.oracle` | Exécute suite visible, oracles, sentinelles, heuristiques, PIT ; décide l'issue | — (produit E-validation embarquée) | IF-08 | SVC-runner, SVC-benchmark.`groundtruth` |
-| SVC-pipeline | `testmender.pipeline` | Orchestration (case × stratégie × modèle × variante × répétition), parallélisme, reprise, écriture des résultats | E-run, E-attempt | IF-09 | SVC-benchmark, SVC-runner, SVC-context, SVC-repair, SVC-oracle, `store` |
+| SVC-pipeline | `testmender.pipeline` | Orchestration (case × stratégie × modèle × variante × répétition), parallélisme, reprise, écriture des résultats ; pour `MULTI_AGENT`, validation de chaque brouillon retenu (IF-08) | E-run, E-attempt | IF-09 | SVC-benchmark, SVC-runner, SVC-context, SVC-repair, SVC-oracle, `store` |
 | SVC-metrics | `testmender.metrics` | Agrège les tentatives : classification, taux, IC de Wilson, κ, coûts | E-metric_set | IF-13 | `store` (lecture), SVC-benchmark.`groundtruth` (étiquettes) |
 | SVC-report | `testmender.report` | HTML autonome, CSV, export Markdown du journal | — | — | SVC-metrics, `store` |
 | (lib) `store` | `testmender.store` | Lecture/écriture JSON/JSONL atomique, chemins de `results/` | — (bibliothèque sans propriété) | — | — |
@@ -86,10 +86,10 @@ flowchart TD
 | IF-02 | benchmark → pipeline, oracle | `benchmark.materialize(case_id, stage: before\|after, dest) -> Workspace` (dépôt Git temporaire, commits `before` et `after`) ; `benchmark.groundtruth.materialize_truth(case_id, stage: fix\|sentinel:<id>, dest)` et `load_truth(case_id) -> GroundTruth` (oracle, metrics, validation du benchmark seulement) | `PatchDoesNotApply` |
 | IF-03 | runner → oracle, pipeline, benchmark | `run_tests(workspace, selector=None, timeout_s=120, pit=False) -> TestExecution` | jamais d'exception pour un échec de test ; `EnvironmentError` (Maven/JDK absents, FM-10) |
 | IF-04 | context → repair | `build_context(public_case, workspace, execution, opts) -> RepairContext` (diff `src/main`, sources du test, échec, signatures, tokens estimés, troncatures) | — |
-| IF-05 | repair → pipeline | `RepairStrategy.propose(context) -> Proposal` (verdict, confidence, rationale, edits, status, llm_call_ids) | statut `INVALID_OUTPUT`, `LLM_TIMEOUT` (pas d'exception) ; `LlmUnavailable` remonte (FM-01) |
+| IF-05 | repair → pipeline | `RepairStrategy.propose(context) -> Proposal` (verdict, confidence, rationale, edits, status, llm_call_ids) ; `MultiAgentStrategy` ajoute `agent_trace` (tours, décisions de la critique, brouillons à valider : premier et dernier) | statut `INVALID_OUTPUT`, `LLM_TIMEOUT` (pas d'exception) ; `LlmUnavailable` remonte (FM-01) |
 | IF-06 | llm → repair, doctor | `LlmClient.chat(messages, schema, options) -> LlmResponse` ; implémentations `OllamaClient`, `CachedClient(inner)`, `ReplayClient`, `FakeLlmClient` | `LlmUnavailable`, `LlmTimeout`, `CacheMiss` |
 | IF-07 | repair → pipeline | `apply(workspace, proposal) -> ApplyResult` (fichiers modifiés, `SCOPE_VIOLATION`, `FORBIDDEN_API`, `PATCH_FAILED`) | — |
-| IF-08 | oracle → pipeline | `evaluate(truth, workspace, proposal, apply_result, opts) -> Validation` (issue selon la table de décision du [Schéma §8](04-backend-schema.md#8-données-dérivées--table-de-décision-de-lissue)) | — |
+| IF-08 | oracle → pipeline | `evaluate(truth, workspace, proposal, apply_result, opts) -> Validation` (appelé aussi pour chaque brouillon `MULTI_AGENT` à valider, sur une copie fraîche) (issue selon la table de décision du [Schéma §8](04-backend-schema.md#8-données-dérivées--table-de-décision-de-lissue)) | — |
 | IF-09 | pipeline → store / metrics | `attempts.jsonl` (E-attempt), `run.json` (E-run) ; schéma versionné | — |
 | IF-10 | Ollama (externe) | `POST /api/chat` `{model, messages, format: <JSON Schema>, options:{temperature, seed, num_ctx}, stream:false}` | HTTP/connexion |
 | IF-11 | Maven (externe) | `mvnw -o -q test [-Dtest=…]`, `target/surefire-reports/*.xml`, `mvnw -o pitest:mutationCoverage` | code de sortie, sortie standard |
@@ -134,10 +134,10 @@ Un seul poste : processus Python principal + jusqu'à `workers` processus Maven/
 - **À revoir si** : l'enseignant exige une seule pile.
 
 ### ADR-02 — Ollama local avec qwen2.5-coder:7b-instruct (Q4_K_M) et sorties structurées
-- **Statut** : Accepté (D-04, choix utilisateur du modèle local). **Contexte** : GPU ≥ 8 Go, pas de budget API, besoin de JSON fiable.
+- **Statut** : Remplacé par ADR-15 (D-09, 2026-12-09). Ancien statut : Accepté (D-04, choix utilisateur du modèle local). **Contexte** : GPU ≥ 8 Go supposé, pas de budget API, besoin de JSON fiable.
 - **Décision** : Ollama ≥ 0.5, `format` = JSON Schema de la réponse, `temperature 0`, `seed 42`, `num_ctx 8192` par défaut ; F-15 ajoute un second modèle (Q-08).
 - **Alternatives** : llama3.1:8b (moins bon en code) ; deepseek-coder-v2:16b (ne tient pas dans 8 Go) ; API cloud (hors périmètre).
-- **Conséquences** : qualité limitée par un modèle 7B ; coût nul ; latence ≈ 20 s/appel (System Design §5).
+- **Conséquences** : qualité limitée par un modèle 7B ; coût nul ; latence ≈ 20 s/appel (System Design §3).
 - **À revoir si** : taux INVALID_OUTPUT > 20 % ou latence p95 > 90 s par appel.
 
 ### ADR-03 — Cas = patchs sur une base commune, matérialisés en dépôts Git temporaires
@@ -162,7 +162,7 @@ Un seul poste : processus Python principal + jusqu'à `workers` processus Maven/
 - **À revoir si** : l'échantillon humain contredit l'oracle sur > 10 % des tentatives.
 
 ### ADR-06 — Stockage en fichiers JSON/JSONL/YAML + JSON Schema (Pydantic)
-- **Statut** : Accepté. **Alternatives** : SQLite (requêtes, mais binaire et peu lisible dans Git). **Conséquences** : diff lisible, versionnable ; agrégations en mémoire (volumes faibles, System Design §5). **À revoir si** : > 10 000 tentatives.
+- **Statut** : Accepté. **Alternatives** : SQLite (requêtes, mais binaire et peu lisible dans Git). **Conséquences** : diff lisible, versionnable ; agrégations en mémoire (volumes faibles, System Design §4). **À revoir si** : > 10 000 tentatives.
 
 ### ADR-07 — Maven Wrapper + rapports Surefire XML
 - **Statut** : Accepté. **Alternatives** : Gradle (plus lent à froid) ; JUnit Console Launcher (plus rapide, mais compilation à gérer soi-même). **Conséquences** : pas d'installation de Maven ; ~8 s par exécution ; analyse XML standard. **À revoir si** : NFR-02 non tenue → Console Launcher ou `mvnd`.
@@ -182,6 +182,24 @@ Un seul poste : processus Python principal + jusqu'à `workers` processus Maven/
 ### ADR-12 — Bibliothèques Python : Typer, Pydantic v2, httpx, Jinja2, PyYAML
 - **Statut** : Accepté. **Alternatives** : click/argparse, dataclasses + jsonschema, client `ollama` officiel (moins de contrôle sur les délais). **Conséquences** : 5 dépendances d'exécution, épinglées dans `pyproject.toml`.
 
+### ADR-13 — Stratégie multi-agents : rôles de prompt en Python simple, critique statique, hors évaluation
+- **Statut** : Accepté (D-05, F-18). **Contexte** : comparer une réparation par agents spécialisés à l'appel unique, avec un seul modèle (un seul GPU), sans affaiblir l'indépendance de l'oracle.
+- **Décision** : `MultiAgentStrategy` est une troisième implémentation de `RepairStrategy` (IF-05). Les agents sont trois gabarits de prompt (`ma/diag`, `ma/repair`, `ma/critic`) appelés en séquence via le même `LlmClient` (IF-06), donc cache, rejeu et journal fonctionnent sans changement. Boucle bornée : 2 tours de révision, 1 retour au diagnostiqueur, 7 appels d'agents par tentative (budget épuisé sans acceptation : abstention). La critique est **statique** : elle lit le contexte public et les modifications, sans exécuter de tests. Ni la critique ni aucun agent ne participent au calcul de l'issue (ADR-05). Même modèle pour tous les rôles par défaut.
+- **Alternatives** : framework d'agents (LangGraph, AutoGen, CrewAI : dépendances lourdes, cache et journal à réintégrer, contrôle moindre du nombre d'appels) ; critique avec exécution des tests visibles (plus forte, mais `repair` devrait dépendre de `runner` et des copies de travail, et le coût Maven doublerait) ; critique servant de juge (circulaire, rejeté par ADR-05) ; un modèle différent par rôle (confond l'effet de l'architecture et celui du modèle).
+- **Conséquences** : aucune nouvelle dépendance ; règles de dépendance §6 inchangées ; coût LLM ≈ 3× (System Design DF-06) ; jusqu'à 2 validations Maven par tentative (premier et dernier brouillon) pour mesurer l'effet de la critique.
+- **À revoir si** : la critique ne bloque aucune fausse réparation sur la config `agents`, ou si NFR-11 n'est pas tenue.
+
+
+### ~~ADR-14 — Modèle appelé par une API compatible OpenAI~~
+- **Statut** : Retiré (D-09, 2026-12-09), jamais livré. Essayé avec AgentRouter (D-07 : refus `401 unauthorized_client_error` des clients hors liste) puis Mistral (D-08). L'utilisateur revient au modèle local (ADR-15).
+
+### ADR-15 — Ollama local, modèle 3 B, exécution entièrement sur GPU
+- **Statut** : Accepté (D-09, 2026-12-09). Remplace ADR-02. **Contexte** : la machine de référence a une RTX 2050 de 4 Go, pas 8 Go. qwen2.5-coder:7b (≈ 4,7 Go) ne tient pas en VRAM et Ollama le répartirait entre GPU et CPU, ce qui fausse les latences et viole la demande de l'utilisateur : le modèle doit tourner sur le GPU.
+- **Décision** : `OllamaClient` envoie `options.num_gpu = 999` (toutes les couches sur le GPU). Après le premier appel de chaque modèle, il lit `GET /api/ps` ; si `size_vram < size`, il lève `GpuRequired` (sous-classe de `LlmUnavailable`) et l'exécution passe ABORTED (FM-19). `tmender doctor` vérifie le GPU NVIDIA (`nvidia-smi`), charge chaque modèle et contrôle `/api/ps`. Option `require_gpu` (défaut `true`) dans `RunConfig`. Modèle de référence `qwen2.5-coder:3b-instruct-q4_K_M` ; second modèle F-15 `llama3.2:3b-instruct-q4_K_M`.
+- **Alternatives** : garder qwen2.5-coder:7b avec répartition GPU/CPU (refusé : le modèle doit être sur le GPU) ; réduire `num_ctx` sous 8 192 pour un 7 B (ne suffit pas, poids seuls ≈ 4,7 Go) ; qwen2.5-coder:1.5b (tient largement, mais plus faible) ; API distante (ADR-14, retiré).
+- **Conséquences** : modèle plus petit, TRC probablement plus bas — c'est un résultat à rapporter ; la clé de cache ne change pas (`num_gpu` n'entre pas dans la clé) ; le cache des exécutions faites avec un autre modèle ne sert plus.
+- **À revoir si** : `doctor` signale moins de 100 % sur le GPU avec `num_ctx` 8 192 (autre application sur le GPU, pilote) ou si le taux INVALID_OUTPUT dépasse 20 %.
+
 ## 12. Contrôles d'aptitude (fitness checks)
 
 | Contrôle | Commande | Quand |
@@ -193,7 +211,7 @@ Un seul poste : processus Python principal + jusqu'à `workers` processus Maven/
 
 ## 13. Trajectoire d'évolution
 
-Second modèle (F-15) → isolation Docker → autres SUT/langages via une interface `Runner` par écosystème.
+Second modèle (F-15) → multi-agents (F-18) → critique avec exécution des tests visibles, ou un modèle par rôle → isolation Docker → autres SUT/langages via une interface `Runner` par écosystème.
 
 ## 14. Dette et risques
 

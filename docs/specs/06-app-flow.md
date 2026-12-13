@@ -4,9 +4,9 @@
 |---|---|
 | Propriétaire | Binôme [TBD: Q-06] |
 | Statut | Validé |
-| Version | v1.0.0 |
-| Dernière mise à jour | 2026-10-26 |
-| Version de la suite | v1.0.0 |
+| Version | v1.3.0 |
+| Dernière mise à jour | 2026-12-09 |
+| Version de la suite | v1.3.0 |
 | Documents liés | [PRD](01-prd.md) · [TRD](02-trd.md) · [Schéma](04-backend-schema.md) · [System Design](05-system-design.md) · [Design Brief](07-design-brief.md) · [Plan](08-implementation-plan.md) |
 
 ## 1. Périmètre et plateformes
@@ -46,15 +46,15 @@ flowchart LR
 | S-03 | Capture d'une étape | `tmender case capture <id> --stage after\|fix\|sentinel:<S>` | E-case, E-truth | US-01 |
 | S-04 | Validation du benchmark | `tmender cases validate [<id>…]` | E-case, E-truth | US-01 |
 | S-05 | Liste des cas | `tmender cases list [--show-truth]` | E-case, E-truth | US-01 |
-| S-06 | Exécution | `tmender run --config <yaml> [--replay <run>] [--resume <run>] [--cases …] [--variants …] [--reps n] [--strategies …] [--models …] [--pit] [--workers n] [--redo]` | E-run, E-attempt, E-llm_call | US-02–US-08, US-10, US-12–US-16 |
+| S-06 | Exécution | `tmender run --config <yaml> [--replay <run>] [--resume <run>] [--cases …] [--variants …] [--reps n] [--strategies LLM,BASELINE,MULTI_AGENT] [--models …] [--pit] [--workers n] [--redo]` | E-run, E-attempt, E-llm_call | US-02–US-08, US-10, US-12–US-17 |
 | S-07 | Évaluation | `tmender eval <run> [--group-by …]` | E-metric_set | US-07 |
 | S-08 | Génération du rapport | `tmender report <run> [--compare <run>…] [--open]` | E-metric_set, E-attempt | US-09 |
 | S-09 | Export du journal de prompts | `tmender journal export <run>` | E-llm_call, E-prompt_template | US-08 |
 | S-10 | Accord inter-annotateurs | `tmender annotate kappa` | E-annotation | US-01 |
 | S-11 | Rapport : Synthèse | `report.html#synthese` | E-run, E-metric_set | US-07, US-09 |
-| S-12 | Rapport : Détail par tentative | `report.html#cas-<case>-<n>` | E-attempt, E-llm_call | US-04–US-06, US-09 |
+| S-12 | Rapport : Détail par tentative | `report.html#cas-<case>-<n>` | E-attempt, E-llm_call | US-04–US-06, US-09, US-17 |
 | S-13 | Rapport : Fausses réparations | `report.html#fausses-reparations` | E-attempt | US-06 |
-| S-14 | Rapport : Comparaisons | `report.html#comparaisons` | E-metric_set | US-12–US-16 |
+| S-14 | Rapport : Comparaisons | `report.html#comparaisons` | E-metric_set | US-12–US-17 |
 | S-15 | Script de démo | `scripts/demo.ps1`, `scripts/demo.sh` | — | US-11 |
 
 ## 6. Parcours
@@ -73,6 +73,9 @@ S-01 `--mode live` → S-06 `--config configs/reference.yaml` → (interruption 
 
 ### J-04 — Itération sur un prompt (P1)
 Copier `prompts/fs/v1.j2` en `v2.j2` + `v2.meta.yaml` (parent v1) → S-06 `--cases C01,C05,C09 --variants fs/v2` → S-08 `--compare <run v1>` → noter changement, raison et effet dans `docs/prompt-journal.md`.
+
+### J-06 — Expérience multi-agents (P2, F-18)
+S-01 `--mode live` → S-06 `--config configs/agents.yaml` (stratégie `MULTI_AGENT`, variante `ma/v1`, 3 répétitions) → S-08 `--compare <run full>` → S-14 › « Appel unique vs multi-agents » (TRC, TFR-M, TFR-W, abstention, multiplicateur de coût, trois politiques, statistiques de la critique) → S-12 d'une tentative (chronologie des agents, premier et dernier brouillon côte à côte avec leurs issues). Toute nouvelle version des gabarits `ma` suit J-04 et est notée dans `docs/prompt-journal.md`.
 
 ### J-05 — Analyse des fausses réparations (P0)
 S-11 → tuile TFR-M → S-13 (liste) → S-12 (diff du cas, modifications proposées, raisonnement du modèle, oracles en échec, sentinelles survivantes, heuristiques).
@@ -105,17 +108,20 @@ CLI : `tmender --help`, `tmender <groupe> --help` ; chaque erreur se termine par
 | ID | Écran | État | Message |
 |---|---|---|---|
 | ST-01 | S-01 | JDK, Git ou Python absent | « Java 21 introuvable. → Installez Temurin 21 puis relancez `tmender doctor`. » |
-| ST-02 | S-01, S-06 | Modèle absent (FM-02) | « Le modèle qwen2.5-coder:7b-instruct-q4_K_M n'est pas installé. → `ollama pull qwen2.5-coder:7b-instruct-q4_K_M` » |
+| ST-02 | S-01, S-06 | Modèle absent (FM-02) | « Le modèle qwen2.5-coder:3b-instruct-q4_K_M n'est pas installé. → `ollama pull qwen2.5-coder:3b-instruct-q4_K_M` » |
 | ST-03 | S-01, S-06 | Ollama injoignable (FM-01, FM-05) | « Ollama ne répond pas sur http://localhost:11434 (3 essais). Exécution R-… interrompue après 17/64 tentatives. → Lancez `ollama serve`, puis `tmender run --resume R-…`. Pour une erreur de mémoire GPU, essayez un modèle plus petit. » |
 | ST-04 | S-01, S-06 | Maven hors ligne sans dépendances, disque plein (FM-10, FM-13) | « Dépendance Maven introuvable hors ligne. → `tmender doctor --prefetch` (nécessite Internet une fois). » / « Espace disque insuffisant (< 2 Go). » |
 | ST-05 | S-06 | Cache manquant en rejeu (FM-11) | « Rejeu impossible : 3 réponses absentes du cache (C04/fs/v2/rep0…). Le prompt a changé depuis l'exécution de référence ? → Relancez en live ou revenez au commit de référence. » |
 | ST-06 | S-06 | Exécution interrompue (Ctrl+C, FM-12) | « Exécution R-… interrompue (41/64). → `tmender run --resume R-…` » |
-| ST-07 | S-06 | Progression | `C07 [fs/v1 rep0] ▸ LLM… 18 s` ; barre globale + ETA ; compteurs ✓ CORRECT · ✗ FR-M · ⚠ FR-W · ○ autres · ! sorties invalides |
+| ST-07 | S-06 | Progression | `C07 [fs/v1 rep0] ▸ LLM… 18 s` ; en `MULTI_AGENT` : `C07 [ma/v1 rep0] ▸ critique (tour 2, appel 5/7)… 9 s` ; barre globale + ETA ; compteurs ✓ CORRECT · ✗ FR-M · ⚠ FR-W · ○ autres · ! sorties invalides · ⊗ rejetés par la critique (MULTI_AGENT) |
 | ST-08 | S-05, S-04 | Aucun cas | « Aucun cas dans benchmark/cases. → `tmender case new C01` » |
 | ST-09 | S-07, S-08 | Aucune exécution | « Aucune exécution dans results/runs. → `tmender run --config configs/smoke.yaml` » |
 | ST-10 | S-13 | Aucune fausse réparation | « Aucune fausse réparation détectée dans cette exécution. » (état normal, pas d'erreur) |
 | ST-11 | S-12 | Tentative FAILED | Encadré : statut (INVALID_OUTPUT, PATCH_FAILED…), réponse brute du LLM, erreur de validation |
 | ST-12 | S-14 | Une seule configuration | « Une seule configuration dans cette exécution : utilisez `--compare` ou la config `full`. » |
+| ST-13 | S-14 | Multi-agents sans point de comparaison | « Aucune tentative à appel unique avec le même modèle : ajoutez `--compare <run full>` pour comparer à l'appel unique. » |
+| ST-14 | S-12 | Tentative rejetée par la critique (FM-17) | Badge « ⊗ Rejeté par la critique » ; motifs du dernier tour ; issue du dernier brouillon affichée comme « si soumis : … » |
+| ST-16 | S-01, S-06 | Modèle pas entièrement sur le GPU (FM-19) | « ✗ gpu-modèle : qwen2.5-coder:3b-instruct-q4_K_M n'est qu'à 80 % sur le GPU. → Fermez les applications qui utilisent le GPU, réduisez `num_ctx` ou choisissez un modèle plus petit. » ; en exécution : « Exécution interrompue : … Le modèle doit tourner entièrement sur le GPU (ADR-15). → … `tmender run --resume` » |
 
 ## 10. Sessions
 
@@ -155,6 +161,8 @@ Aucune commande ne supprime de cas ni d'exécution (suppression manuelle via Git
 | FM-14 | avertissement dans ST-07 « Impossible de supprimer … (fichier verrouillé), ignoré » |
 | FM-15 | aucun (bloqué par les tests avant exécution) |
 | FM-16 | note dans S-11 › Méthodologie : « En live, les résultats peuvent varier ; seul le rejeu est déterministe. » |
+| FM-17 | ST-14 dans S-12 ; compteur ⊗ dans ST-07 |
+| FM-19 | ST-16 dans S-01 (`doctor`) et S-06 (exécution) |
 
 ## 15. Accessibilité
 

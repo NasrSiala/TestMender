@@ -4,9 +4,9 @@
 |---|---|
 | Propriétaire | Binôme [TBD: noms — Q-06] |
 | Statut | Validé (périmètre confirmé — D-01) |
-| Version | v1.0.0 |
-| Dernière mise à jour | 2026-10-26 |
-| Version de la suite | v1.0.0 |
+| Version | v1.3.0 |
+| Dernière mise à jour | 2026-12-09 |
+| Version de la suite | v1.3.0 |
 | Documents liés | [TRD](02-trd.md) · [Architecture](03-architecture.md) · [Schéma](04-backend-schema.md) · [System Design](05-system-design.md) · [App Flow](06-app-flow.md) · [Design Brief](07-design-brief.md) · [Plan](08-implementation-plan.md) · [Traçabilité](traceability.md) · [Revue](review.md) |
 
 ## 1. Résumé
@@ -72,6 +72,7 @@ Les objectifs « indicatifs » ne sont pas des engagements : l'évaluation vaut 
 | F-13 | Répétitions (N exécutions) et variance | Robustesse des résultats | P1 |
 | F-14 | Score de mutation (PIT) des tests réparés vs tests de référence | Force des tests préservée ? | P1 |
 | F-15 | Comparaison de plusieurs modèles Ollama | Bonus complexité | P2 |
+| F-18 | Stratégie de réparation multi-agents (diagnostiqueur, réparateur, critique) comparée à l'appel unique | Mesure si la séparation des rôles et l'auto-critique réduisent les fausses réparations, et à quel coût ; bonus complexité | P2 |
 
 ## 7. Hors périmètre
 
@@ -159,6 +160,15 @@ Les objectifs « indicatifs » ne sont pas des engagements : l'évaluation vaut 
 ### US-16 — Comparer des modèles (F-15) — P2
 - **AC-16.1** — La configuration accepte une liste de modèles Ollama ; le rapport compare les métriques par modèle.
 
+### US-17 — Stratégie multi-agents (F-18) — P2
+*En tant qu'étudiant, je veux comparer une réparation par plusieurs agents spécialisés à l'appel unique afin de savoir si l'auto-critique réduit les fausses réparations et ce qu'elle coûte.*
+- **AC-17.1** — Étant donné la stratégie `MULTI_AGENT`, quand une tentative s'exécute, alors trois rôles sont appelés dans l'ordre : **diagnostiqueur** (verdict, confiance, justification, sans modification), **réparateur** (modifications conformes au verdict, règles d'AC-04.3), **critique** (décision ACCEPT, REVISE ou REJECT_VERDICT avec motifs). Tous les rôles utilisent le même modèle que la stratégie à appel unique comparée.
+- **AC-17.2** — REVISE renvoie les motifs au réparateur ; REJECT_VERDICT renvoie les motifs au diagnostiqueur une seule fois par tentative. Au plus 2 tours de révision et 7 appels d'agents par tentative (relances JSON d'AC-04.2 non comprises). Si la critique n'accepte toujours pas, le verdict final est UNSURE (abstention) avec le signal CRITIC_REJECTED.
+- **AC-17.3** — Aucun agent ne reçoit la vérité terrain (AC-03.2) ; la critique ne voit que le contexte public et les modifications proposées. La critique n'intervient jamais dans le calcul de l'issue : l'oracle reste seul juge (ADR-05).
+- **AC-17.4** — Chaque brouillon de modifications (premier et dernier au minimum) est validé en bac à sable comme une tentative. Le rapport donne pour `MULTI_AGENT` trois lignes calculées sur la même exécution : sans critique (premier brouillon), abstention en cas de rejet (politique par défaut), soumission en cas de rejet.
+- **AC-17.5** — Le rapport compare `MULTI_AGENT` et l'appel unique sur les mêmes cas : TRC, TFR-M, TFR-W, abstention, tokens et latence (multiplicateur de coût), et statistiques de la critique (taux de rejet, fausses réparations bloquées, réparations correctes bloquées).
+- **AC-17.6** — Chaque appel d'agent est journalisé (AC-08.1) avec son rôle et son tour.
+
 ## 9. Attentes non fonctionnelles (détaillées dans le TRD)
 
 Exécution 100 % locale ; reproductibilité par cache ; aucune modification du SUT hors bac à sable ; un cas complet en < 3 min sur le matériel de référence ; rapport consultable hors ligne.
@@ -170,13 +180,13 @@ Pas d'analytics produit : les « événements » sont les enregistrements de ré
 ## 11. Contraintes
 
 - Binôme, échéance début décembre 2026 (D-03) ; date exacte [TBD: Q-02], hypothèse de travail 2026-12-04.
-- Modèle local via Ollama sur PC portable Windows 11, GPU NVIDIA ≥ 8 Go (D-04).
-- Choix du SUT soumis à validation de l'enseignant (Q-03).
+- Modèle local via Ollama sur PC portable Windows 11, GPU NVIDIA GeForce RTX 2050 (4 Go de VRAM). Le modèle tourne **entièrement sur le GPU**, jamais en partie sur le CPU (D-09, remplace D-04).
+- Choix du SUT : ShopCart, validé par l'enseignant (Q-03 → D-10).
 - SUT en Java 21 / JUnit 5.
 
 ## 12. Hypothèses
 
-- Un modèle de code de 7 B paramètres quantifié (qwen2.5-coder:7b) répond en < 60 s localement (D-04, à mesurer en M3).
+- Un modèle de code de 3 B paramètres quantifié (`qwen2.5-coder:3b-instruct-q4_K_M`, ≈ 2 Go) tient entièrement dans 4 Go de VRAM avec `num_ctx` 8 192 et répond en < 60 s (D-09, à mesurer en T7.2). Un modèle de 7 B (≈ 4,7 Go) ne tient pas sur cette carte.
 - Le pipeline est écrit en Python 3.10 (D-02, ADR-01).
 - Les étiquettes produites par les étudiants sont fiables si κ ≥ 0,8.
 
@@ -189,10 +199,14 @@ Pas d'analytics produit : les « événements » sont les enregistrements de ré
 | Matériel insuffisant | Temps d'exécution trop long | Modèle plus petit ; cache ; exécutions de nuit |
 | Non-déterminisme du LLM | Chiffres non reproductibles | Cache + rejeu ; répétitions ; température fixée |
 | Le LLM « triche » via le message de commit | Diagnostic artificiellement bon | Ablation + messages trompeurs |
+| Modèle retiré ou modifié par le fournisseur | Résultats live non reproductibles | Cache versionné + rejeu (F-16) ; nom de modèle journalisé à chaque appel |
+| Quota épuisé ou limite de débit (HTTP 429) | Exécution interrompue | 3 essais avec `Retry-After`, puis arrêt propre et `--resume` |
+| Multi-agents trop coûteux en appels LLM (≈ 3× l'appel unique) | F-18 non terminée | P2, coupée en premier ; configuration `agents` limitée à la meilleure variante (Plan §2) |
+| La critique, même modèle que le réparateur, valide ses propres erreurs | Gain nul ou négatif | C'est un résultat valide ; mesuré par les statistiques de la critique (AC-17.5) |
 
 ## 14. Plan de livraison
 
-1. Benchmark et SUT (F-01, F-02) ; 2. Pipeline de bout en bout sur 1 cas ; 3. Tous les cas + fausses réparations + métriques ; 4. Variantes, baseline, répétitions, PIT ; 5. Rapport, README, soutenance.
+1. Benchmark et SUT (F-01, F-02) ; 2. Pipeline de bout en bout sur 1 cas ; 3. Tous les cas + fausses réparations + métriques ; 4. Variantes, baseline, répétitions, PIT, puis P2 (multi-modèles, multi-agents) ; 5. Rapport, README, soutenance.
 
 ## 15. Critères de lancement (soutenance)
 
@@ -215,7 +229,10 @@ Tous les P0 faits ; ≥ 30 cas validés ; rapport de référence et cache versio
 | **Fausse réparation affaiblissante** (FR-W) | Test réparé qui laisse survivre un mutant sentinelle |
 | Variante de prompt | Gabarit de prompt versionné (ex. `zs-v2`, `fs-v1`) |
 | Rejeu | Exécution qui lit les réponses LLM depuis le cache au lieu d'appeler Ollama |
+| Stratégie | Méthode qui produit une proposition pour une tentative : `LLM` (appel unique), `BASELINE` (naïve), `MULTI_AGENT` (F-18) |
+| Agent | Rôle LLM de la stratégie `MULTI_AGENT`, avec son propre gabarit de prompt : diagnostiqueur, réparateur, critique |
+| Brouillon | Jeu de modifications produit par le réparateur à un tour donné |
 
 ## 17. Questions ouvertes
 
-Voir [review.md](review.md) : Q-02 (date exacte), Q-03 (validation enseignant), Q-06 (noms). Résolues : Q-01 → D-01, Q-04 → D-04, Q-07 → D-02.
+Voir [review.md](review.md) : Q-02 (date exacte), Q-06 (noms). Résolues : Q-01 → D-01, Q-03 → D-10 (ShopCart validé), Q-04 → D-04, Q-07 → D-02.

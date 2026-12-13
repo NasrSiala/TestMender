@@ -15,7 +15,16 @@ Une suite verte peut cacher un bug. TestMender compte ces fausses réparations.
 
 ## Prérequis
 
-JDK 21 (`JAVA_HOME`), Git, Python ≥ 3.10. Ollama et un GPU ne servent qu'en mode live (`http://localhost:11434`).
+JDK 21 (`JAVA_HOME`), Git, Python ≥ 3.10. Le mode live demande Ollama (`http://localhost:11434`) et un GPU NVIDIA : le modèle doit tenir **entièrement** en mémoire GPU (ADR-15), sinon l'exécution s'arrête. Sur la machine de référence (RTX 2050, 4 Go), cela impose un modèle de 3 B paramètres.
+
+```powershell
+ollama pull qwen2.5-coder:3b-instruct-q4_K_M
+ollama pull llama3.2:3b-instruct-q4_K_M
+tmender doctor
+tmender run --config configs/reference.yaml
+```
+
+`tmender doctor` charge chaque modèle et vérifie, via `GET /api/ps`, que 100 % de ses couches sont sur le GPU.
 
 ## Démarrage
 
@@ -52,14 +61,15 @@ Chaque taux a un intervalle de Wilson à 95 %. Les définitions sont aussi dans 
 | `src/testmender` | Pipeline |
 | `prompts` | Gabarits versionnés |
 | `configs` | `smoke`, `reference`, `full`, `agents`, `models` |
-| `docs/specs` | Spécifications v1.1.0 |
+| `docs/specs` | Spécifications v1.3.0 |
 
 ## Limites
 
-- Les chiffres de qualité du modèle 7B ne sont pas mesurés ici : Ollama n'a pas été lancé. Le rapport d'une exécution live reste à produire.
-- Q-03 (validation de ShopCart par l'enseignant) est encore ouverte. La proposition est dans `docs/sut-proposal.md`.
-- La reproduction sur une seconde machine (T6.3) n'a pas été faite.
+- Exécution live de référence : `R-20261213-181258-090664` (`qwen2.5-coder:3b-instruct-q4_K_M`, 64 tentatives). LLM : TRC 1/32, TFR-M 0, TFR-W 0. Un TRC bas n'est pas un bug du pipeline.
+- Q-03 est close (D-10) : ShopCart validé par l'enseignant.
+- T6.3 (clone propre Windows + WSL, mêmes métriques, NFR-02) n'est pas faite. Le cache LLM et `results/runs/` sont encore ignorés par git : un clone sans copie de ces dossiers ne peut pas rejouer.
+- Le second modèle 3B (Q-11 / F-15) n'a pas été mesuré. La stratégie multi-agents n'a pas d'exécution live (A-01.1).
 
 ## Licence
 
-Licence du code du projet : à fixer (Q-05). Le modèle Qwen2.5-Coder est distribué sous licence Apache 2.0.
+Licence du code du projet : à fixer (Q-05). Le modèle Qwen2.5-Coder est distribué sous licence Apache 2.0 ; Llama 3.2 sous la licence communautaire Llama 3.2.

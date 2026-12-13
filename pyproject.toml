@@ -1,7 +1,7 @@
 [project]
 name = "testmender"
 version = "1.0.0"
-description = "Évalue si un LLM local répare un test obsolète ou masque un vrai bug."
+description = "Évalue si un LLM répare un test obsolète ou masque un vrai bug."
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
@@ -35,7 +35,7 @@ testmender = ["templates/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["slow: appel Ollama réel"]
+markers = ["slow: appel API réel"]
 filterwarnings = [
     "ignore:cannot collect test class:pytest.PytestCollectionWarning",
 ]

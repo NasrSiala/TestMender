@@ -1,6 +1,6 @@
 # Matrice de traçabilité — TestMender
 
-Version de la suite : v1.0.0 · Dernière mise à jour : 2026-10-26
+Version de la suite : v1.3.0 · Dernière mise à jour : 2026-12-09
 
 | Fonctionnalité | Récit | Priorité | Critères | Écrans | Entités | Composants | Flux | API / NFR | Composants UI | Tâches | Statut |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -20,5 +20,6 @@ Version de la suite : v1.0.0 · Dernière mise à jour : 2026-10-26
 | F-13 | US-14 | P1 | AC-14.1 | S-14 | E-metric_set | SVC-pipeline, SVC-metrics | DF-01 | — | C-bar-chart-ci | T4.3 | ready |
 | F-14 | US-15 | P1 | AC-15.1 | S-12, S-14 | E-attempt (pit) | SVC-oracle, SVC-runner | DF-01 (étape 7) | IF-11 | C-data-table | T4.4 | ready |
 | F-15 | US-16 | P2 | AC-16.1 | S-14 | E-metric_set | SVC-llm, SVC-metrics | DF-01 | IF-10 | C-bar-chart-ci | T4.7 | drafted (Q-08) |
+| F-18 | US-17 | P2 | AC-17.1–17.6 | S-06, S-12, S-14 (ST-13, ST-14) | E-attempt (AgentTrace, Draft), E-llm_call (agent_role), E-prompt_template (role), E-metric_set (policy, critic_stats) | SVC-repair, SVC-pipeline, SVC-oracle, SVC-metrics, SVC-report | DF-06 | IF-05, IF-06, IF-08, NFR-04, NFR-11, ADR-13 | C-agent-timeline, C-draft-compare, C-bar-chart-ci | T4.10, T4.11 | ready |
 
-**Éléments sans récit, rattachés à une NFR** : SVC-doctor (NFR-09, NFR-02) ; FM-01…FM-16 (NFR-05, NFR-10) ; T5.2–T5.4 (NFR-01, NFR-07) ; T6.4–T6.5 (grille d'évaluation : esprit critique) ; C-callout « Limites » (G-2).
+**Éléments sans récit, rattachés à une NFR** : SVC-doctor (NFR-09, NFR-02) ; FM-01…FM-16 (NFR-05, NFR-10) ; FM-17 (US-17, NFR-11) ; FM-19, ADR-15, T7.1–T7.3 (NFR-12) ; T5.2–T5.4 (NFR-01, NFR-07) ; T6.4–T6.5 (grille d'évaluation : esprit critique) ; C-callout « Limites » (G-2).

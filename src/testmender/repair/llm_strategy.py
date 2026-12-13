@@ -138,7 +138,7 @@ class LlmStrategy:
         )
 
     def _journal_timeout(self, context, version, digest, schema_hash, messages, retry) -> None:
-        empty = LlmResult("", 0, 0, self.options.num_ctx, False, "timeout")
+        empty = LlmResult("", 0, 0, 0, False, "timeout")
         self.journal.record(
             attempt_key=context.attempt_key,
             model=self.model,

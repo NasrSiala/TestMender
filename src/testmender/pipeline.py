@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import platform
+import re
 import shutil
 import subprocess
 import tempfile
@@ -40,6 +41,13 @@ from testmender.repair.llm_strategy import LlmStrategy, StrategyResult
 from testmender.repair.multi_agent import MultiAgentStrategy
 from testmender.runner import run_tests
 from testmender.store import append_jsonl, read_jsonl, write_json_atomic
+
+_FORBIDDEN = re.compile(r'[<>:"/\\|?*]')
+
+
+def safe_dirname(key: str) -> str:
+    """Nom de dossier valide sous Windows : `:` (nom de modèle Ollama), `/`, etc. remplacés par `_`."""
+    return _FORBIDDEN.sub("_", key)
 
 
 @dataclass
@@ -251,7 +259,7 @@ def _finish(prepared: dict, config: RunConfig, root: Path, clock, work_root: Pat
     job: Job = prepared["job"]
     result: StrategyResult = prepared["result"]
     workspace: Workspace = prepared["workspace"]
-    fresh_root = work_root / prepared["key"].replace("/", "_")
+    fresh_root = work_root / safe_dirname(prepared["key"])
     if fresh_root.exists():
         shutil.rmtree(fresh_root)
     shutil.copytree(workspace.path, fresh_root, ignore=shutil.ignore_patterns("target"))

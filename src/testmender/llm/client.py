@@ -16,13 +16,49 @@ from testmender.store import canonical_json
 
 
 class LlmUnavailable(Exception):
-    """Ollama injoignable ou erreur serveur."""
+    """Ollama injoignable, erreur serveur ou modèle hors GPU."""
 
 
 class ModelMissing(LlmUnavailable):
     def __init__(self, model: str) -> None:
         super().__init__(model)
         self.model = model
+
+
+class GpuRequired(LlmUnavailable):
+    """Le modèle n'est pas chargé entièrement en mémoire GPU (ADR-15)."""
+
+    def __init__(self, model: str, size: int, size_vram: int) -> None:
+        share = 0 if size <= 0 else round(100 * size_vram / size)
+        super().__init__(f"{model} chargé à {share} % sur le GPU")
+        self.model = model
+        self.size = size
+        self.size_vram = size_vram
+
+
+class OllamaRejected(LlmUnavailable):
+    """Ollama répond mais refuse la requête (code 4xx autre que 404)."""
+
+    def __init__(self, status: int, detail: str) -> None:
+        super().__init__(f"Ollama a refusé la requête ({status}) : {detail[:300]}")
+        self.status = status
+
+
+GPU_ALL_LAYERS = 999
+"""Valeur `num_gpu` d'Ollama : décharger toutes les couches sur le GPU."""
+
+
+def ollama_format(schema: object) -> object:
+    """Schéma envoyé dans `format`, sans `maxLength`.
+
+    Ollama compile le schéma en grammaire ; `maxLength: 2000` la rend trop grande
+    (« failed to parse grammar »). La longueur reste vérifiée par Pydantic à la validation.
+    """
+    if isinstance(schema, dict):
+        return {key: ollama_format(value) for key, value in schema.items() if key != "maxLength"}
+    if isinstance(schema, list):
+        return [ollama_format(item) for item in schema]
+    return schema
 
 
 class LlmTimeout(Exception):
@@ -87,11 +123,14 @@ class OllamaClient:
         timeout_s: int = 300,
         client: httpx.Client | None = None,
         sleeper=time.sleep,
+        require_gpu: bool = True,
     ) -> None:
         self.base_url = base_url.rstrip("/")
         self.timeout_s = timeout_s
         self._client = client or httpx.Client(base_url=self.base_url, timeout=timeout_s)
         self._sleep = sleeper
+        self.require_gpu = require_gpu
+        self._on_gpu: set[str] = set()
 
     def chat(self, messages: list[Message], schema: dict, options: LlmOptions, model: str) -> LlmResult:
         key = cache_key(model, options, schema, messages)
@@ -107,6 +146,8 @@ class OllamaClient:
                 raise LlmUnavailable("Ollama ne répond pas") from second
         except httpx.HTTPError as exc:
             raise LlmUnavailable("Ollama ne répond pas") from exc
+        if self.require_gpu and model not in self._on_gpu:
+            self.ensure_on_gpu(model)
         content = payload.get("message", {}).get("content", "")
         if isinstance(content, dict):
             content = canonical_json(content)
@@ -128,6 +169,14 @@ class OllamaClient:
                 return self._post_once(model, messages, schema, options)
             except httpx.TimeoutException:
                 raise
+            except httpx.HTTPStatusError as exc:
+                status = exc.response.status_code
+                if 400 <= status < 500:
+                    raise OllamaRejected(status, exc.response.text) from exc
+                last = exc
+                if attempt == 2:
+                    break
+                self._sleep(delays[attempt])
             except httpx.HTTPError as exc:
                 last = exc
                 if attempt == 2:
@@ -141,11 +190,12 @@ class OllamaClient:
             json={
                 "model": model,
                 "messages": [item.model_dump() for item in messages],
-                "format": schema,
+                "format": ollama_format(schema),
                 "options": {
                     "temperature": options.temperature,
                     "seed": options.seed,
                     "num_ctx": options.num_ctx,
+                    **({"num_gpu": GPU_ALL_LAYERS} if self.require_gpu else {}),
                 },
                 "stream": False,
             },
@@ -154,6 +204,28 @@ class OllamaClient:
             raise ModelMissing(model)
         response.raise_for_status()
         return response.json()
+
+    def ensure_on_gpu(self, model: str) -> None:
+        """Vérifie par `GET /api/ps` que tout le modèle est en mémoire GPU, sinon lève `GpuRequired`."""
+        try:
+            response = self._client.get("/api/ps")
+            response.raise_for_status()
+            loaded = response.json().get("models", [])
+        except (httpx.HTTPError, ValueError) as exc:
+            raise LlmUnavailable("Ollama ne répond pas sur /api/ps") from exc
+        size, size_vram = gpu_share(loaded, model)
+        if size <= 0 or size_vram < size:
+            raise GpuRequired(model, size, size_vram)
+        self._on_gpu.add(model)
+
+
+def gpu_share(loaded: list[dict], model: str) -> tuple[int, int]:
+    """Taille totale et taille en VRAM du modèle dans la réponse de `/api/ps` (0, 0 s'il n'est pas chargé)."""
+    for item in loaded:
+        names = {item.get("name", ""), item.get("model", "")}
+        if model in names or any(name.startswith(model + ":") for name in names):
+            return int(item.get("size") or 0), int(item.get("size_vram") or 0)
+    return 0, 0
 
 
 class CachedClient:

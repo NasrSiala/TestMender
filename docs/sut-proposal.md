@@ -1,6 +1,6 @@
 # Proposition de système sous test — ShopCart
 
-À envoyer à l'enseignant (T1.4, Q-03). Ce document prépare le message. L'envoi et la réponse ne sont pas faits : la porte M2 reste ouverte tant que l'enseignant n'a pas répondu.
+À envoyer à l'enseignant (T1.4, Q-03). **Réponse (2026-12-13) :** ShopCart est validé comme SUT (D-10). **Étiquettes (A-03.1 / D-11) :** les 32 `truth.yaml` sont validés, inchangés. Porte M2 close.
 
 ## Message
 
